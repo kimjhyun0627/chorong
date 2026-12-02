@@ -5,7 +5,7 @@ import * as api from './api.js';
 import { el, btn, keyHint } from './dom.js';
 import { renderText } from './text_view.js';
 import { badgeOf, classLabel, effectiveClass, hasUnread, readCovers, deadlineLabel, lastStamp, isHandedOff, ownerDisplay } from './inbox_model.js';
-import { renderUI } from './ui_view.js';
+import { renderUI, attachmentGallery } from './ui_view.js';
 import { inputSummary } from './ui_model.js';
 import {
   openAtIndex, newDividerLabel, deliveryMark, approvalCardFor, approvalStep, canSendAndArchive, hasOtherWorker,
@@ -319,10 +319,12 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
     const li = el('li', { class: 'msg' + (m.author === 'human' ? ' mine' : '') }, head);
     if (m.optionKey) li.append(el('p', { class: 'muted', text: `answered: ${m.optionKey}${m.optionLabel ? ' ' + m.optionLabel : ''}` }));
     for (const line of m.values ? inputSummary(it.ui, m.values) : []) li.append(el('p', { class: 'muted ui-answer-value', text: line }));
-    const rich = m.ui ? renderUI(m.ui, idx === 0 ? askInputs(it) : { disabled: true }) : null;
+    const rich = m.ui ? renderUI(m.ui, { ...(idx === 0 ? askInputs(it) : { disabled: true }), attachments: m.attachments }) : null;
     if (rich && idx === 0 && isOpenQuestion(it)) cur.uiValues = rich.uiValues;
     if (rich) li.append(rich);
     else if (m.text) li.append(renderText(m.text));
+    const gallery = attachmentGallery(m.attachments, rich ? m.ui : null);
+    if (gallery) li.append(gallery);
     if (m.verbatim) li.append(verbatimCard(m.verbatim));
     return li;
   }
