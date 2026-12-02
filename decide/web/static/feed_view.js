@@ -4,7 +4,7 @@
 import { el, btn } from './dom.js';
 import { renderText } from './text_view.js';
 import { renderUI } from './ui_view.js';
-import { badgeOf, effectiveClass, hasUnread } from './inbox_model.js';
+import { badgeOf, classLabel, effectiveClass, hasUnread } from './inbox_model.js';
 import { hhmm } from './thread_model.js';
 import { initials, hue } from './sections_model.js';
 import { bubbleClickOpens } from './feed_model.js';
@@ -49,7 +49,7 @@ export function renderFeed(posts, { onAnswer, current = '' }) {
     const cls = badgeOf(it);
     const head = el('div', { class: 'post-head' },
       el('strong', { text: it.owner }),
-      el('span', { class: 'cls cls-' + cls, text: cls, title: effectiveClass(it) }),
+      el('span', { class: 'cls cls-' + cls, text: classLabel(it), title: effectiveClass(it) }),
       el('a', { class: 'mono id', href: openHref(it.id), text: it.id }),
       el('time', { text: hhmm(it.createdAt) }),
       ...(hasUnread(it) ? [el('span', { class: 'dot', role: 'img', 'aria-label': 'unread' })] : []));

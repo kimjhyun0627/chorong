@@ -270,7 +270,7 @@ func TestAirSkinDesign(t *testing.T) {
 		`[data-skin="air"] .row[aria-current="true"], [data-skin="air"] .channel[aria-current="true"] { background: var(--current-tint); box-shadow: none; }`,
 		`[data-skin="air"] .post[aria-current="true"] .post-bubble { outline: 0; background: color-mix(in srgb, var(--text) 8%, var(--surface)); }`,
 		`[data-skin="air"] .group-head .count::before, [data-skin="air"] .group-head .count::after { content: none; }`,
-		`[data-skin="air"] .thread-head .cls-D { display: none; }`,
+		`[data-skin="air"] .thread-head .cls-D, [data-skin="air"] .post-head .cls-D { display: none; }`,
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("styles.css is missing %q", want)

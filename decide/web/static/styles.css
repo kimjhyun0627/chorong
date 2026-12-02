@@ -54,7 +54,7 @@ a { color: var(--accent); }
 .row.unread .q { font-weight: 600; }
 .row .q { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row[aria-current="true"] { background: var(--surface); }
-.cls { font-family: var(--mono); font-size: .75rem; border: 1px solid currentColor; border-radius: 4px; padding: 0 .3rem; }
+.cls { display: inline-block; min-width: 4ch; text-align: center; font-family: var(--mono); font-size: .75rem; border: 1px solid currentColor; border-radius: 4px; padding: 0 .3rem; }
 .cls-A { color: var(--c-A); } .cls-D { color: var(--c-D); } .cls-Q { color: var(--c-Q); }
 .cls-T { color: var(--c-T); } .cls-R { color: var(--c-R); } .cls-I { color: var(--c-I); } .cls-N { color: var(--c-N); }
 .empty, .muted { color: var(--muted); }
@@ -591,7 +591,7 @@ dialog.flag-sheet { width: min(36rem, 100%); max-height: 85dvh; overflow-y: auto
 [data-skin="air"] .thread-head .act, [data-skin="air"] .thread-head .menu-btn {
   border-radius: 999px; border-color: var(--glass-edge); background: var(--glass); box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
 }
-[data-skin="air"] .thread-head .cls-D { display: none; }
+[data-skin="air"] .thread-head .cls-D, [data-skin="air"] .post-head .cls-D { display: none; }
 [data-skin="air"] button.option {
   border: 1px solid color-mix(in srgb, currentColor 24%, transparent); border-radius: 20px; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none;
 }
