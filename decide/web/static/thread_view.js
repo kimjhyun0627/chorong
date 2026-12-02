@@ -6,6 +6,7 @@ import { el, btn, keyHint } from './dom.js';
 import { renderText } from './text_view.js';
 import { badgeOf, classLabel, effectiveClass, hasUnread, readCovers, deadlineLabel, lastStamp, isHandedOff, ownerDisplay } from './inbox_model.js';
 import { renderUI } from './ui_view.js';
+import { inputSummary } from './ui_model.js';
 import {
   openAtIndex, newDividerLabel, deliveryMark, approvalCardFor, approvalStep, canSendAndArchive, hasOtherWorker,
   routeWarning, replyOnBus, answerPlan, replyPlan, messagesOf, threadText, hhmm, isOpenQuestion,
@@ -47,9 +48,12 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
   window.addEventListener('scroll', hidePillAtBottom);
 
   // ---- answering ----
+  // valuesFor reads the open question's input components, if it has any.
+  const valuesFor = (target) => (cur && target?.id === cur.id && cur.uiValues ? cur.uiValues() : null);
+
   async function submitAnswer(target, value) {
     try {
-      const res = await api.answer(target.id, answerPlan(target, value).body);
+      const res = await api.answer(target.id, answerPlan(target, value, '', valuesFor(target)).body);
       cur.notice = res.notifyError ? `Answer saved, but notifying the agent failed: ${res.notifyError}` : '';
       toast(`Answered ${target.id}: ${value}`);
       if (cur) { cur.sentByMe = true; update(); }
@@ -314,11 +318,20 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
       ...msgActions);
     const li = el('li', { class: 'msg' + (m.author === 'human' ? ' mine' : '') }, head);
     if (m.optionKey) li.append(el('p', { class: 'muted', text: `answered: ${m.optionKey}${m.optionLabel ? ' ' + m.optionLabel : ''}` }));
-    const rich = m.ui ? renderUI(m.ui) : null;
+    for (const line of m.values ? inputSummary(it.ui, m.values) : []) li.append(el('p', { class: 'muted ui-answer-value', text: line }));
+    const rich = m.ui ? renderUI(m.ui, idx === 0 ? askInputs(it) : { disabled: true }) : null;
+    if (rich && idx === 0 && isOpenQuestion(it)) cur.uiValues = rich.uiValues;
     if (rich) li.append(rich);
     else if (m.text) li.append(renderText(m.text));
     if (m.verbatim) li.append(verbatimCard(m.verbatim));
     return li;
+  }
+
+  // askInputs fills the question body's inputs: the draft while the
+  // question is open, what was sent once it is answered.
+  function askInputs(it) {
+    if (isOpenQuestion(it)) return { values: cur.uiDraft };
+    return { values: it.answer?.values ?? null, disabled: true };
   }
 
   function messages(it) {
@@ -339,6 +352,8 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
     const it = itemOf(cur.id);
     if (!it) return;
     cur.item = it;
+    if (cur.uiValues) cur.uiDraft = cur.uiValues();
+    cur.uiValues = null;
     const card = approvalCardFor(state.items, it);
     cur.dividerEl = null;
     const atBottom = nearBottom(scroller());
@@ -476,7 +491,7 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
 
   async function deliver(andArchive, route) {
     const it = cur.item;
-    const plan = replyPlan(it, cur.refs.ta.value, { route, pending: cur.pending });
+    const plan = replyPlan(it, cur.refs.ta.value, { route, pending: cur.pending, values: valuesFor(cur.pending?.item ?? it) });
     cur.refs.send.disabled = true;
     let moveOn = false;
     try {

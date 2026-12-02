@@ -480,3 +480,13 @@ test('approvalStep needs a second, deliberate click to send', async () => {
   const sent = { mode: 'sent', value: 'yes' };
   for (const ev of ['approve', 'decline', 'cancel', 'confirm']) assert.deepEqual(approvalStep(sent, ev), sent);
 });
+
+test('answerPlan and replyPlan carry input values only when there are some', () => {
+  const it = { id: 'D-1', state: 'open', freeText: true, kind: 'relay', owner: 'o', messages: [] };
+  assert.deepEqual(answerPlan(it, 'a', '', { prs: ['1'] }).body.values, { prs: ['1'] });
+  assert.equal('values' in answerPlan(it, 'a', '', {}).body, false);
+  assert.equal('values' in answerPlan(it, 'a').body, false);
+  assert.deepEqual(replyPlan(it, 'x', { values: { force: true } }).body.values, { force: true });
+  assert.deepEqual(replyPlan(it, 'why', { pending: { item: it, value: 'a' }, values: { force: true } }).body.values, { force: true });
+  assert.equal('values' in replyPlan({ ...it, freeText: false }, 'hi', { values: { force: true } }).body, false, 'a plain reply sends no values');
+});
