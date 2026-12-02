@@ -34,6 +34,7 @@ func TestStaticAssets(t *testing.T) {
 		{"/static/thread_view.js", "text/javascript"},
 		{"/static/ui_model.js", "text/javascript"},
 		{"/static/ui_view.js", "text/javascript"},
+		{"/static/lightbox.js", "text/javascript"},
 		{"/static/compose_model.js", "text/javascript"},
 		{"/static/compose_view.js", "text/javascript"},
 		{"/static/status_model.js", "text/javascript"},
