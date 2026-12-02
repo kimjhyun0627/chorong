@@ -294,10 +294,9 @@ test('nextRow: the row after the one I acted on, else the one before, in the ord
 
 test('classLabel: a short word per class, the same list the chips use', async () => {
   const { classLabel, CLASS_CHIPS } = await import('./inbox_model.js');
-  const want = { approval: 'Appr', decision: 'Dec', fact: 'Fact', task: 'Task', request: 'Req', inbound: 'Inb', note: 'Note', record: 'Rec' };
+  const want = { approval: 'Approval', decision: 'Decision', fact: 'Fact', task: 'Task', request: 'Request', inbound: 'Inbound', note: 'Note', record: 'Record' };
   for (const [c, label] of Object.entries(want)) assert.equal(classLabel(item('x', { class: c })), label, c);
-  assert.equal(classLabel(item('x')), 'Dec', 'no class is a decision');
+  assert.equal(classLabel(item('x')), 'Decision', 'no class is a decision');
   assert.deepEqual(CLASS_CHIPS.map(([, cls, label]) => [cls, label]),
-    [['approval', 'Appr'], ['decision', 'Dec'], ['fact', 'Fact'], ['task', 'Task'], ['request', 'Req'], ['inbound', 'Inb'], ['note', 'Note']]);
-  for (const [, , label] of CLASS_CHIPS) assert.ok(label.length >= 3 && label.length <= 4, label);
+    [['approval', 'Approval'], ['decision', 'Decision'], ['fact', 'Fact'], ['task', 'Task'], ['request', 'Request'], ['inbound', 'Inbound'], ['note', 'Note']]);
 });
