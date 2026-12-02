@@ -51,6 +51,7 @@ func TestStaticAssets(t *testing.T) {
 		{"/static/auto_archive.js", "text/javascript"},
 		{"/static/styles.css", "text/css"},
 		{"/static/icons/icon.svg", "image/svg+xml"},
+		{"/static/icons/icon-180.png", "image/png"},
 	} {
 		// The shell is public even when the API needs a token.
 		w := do(h, req{method: "GET", path: tc.path})
@@ -307,6 +308,39 @@ func TestThemeColorFollowsThePage(t *testing.T) {
 	for _, s := range []string{page, manifest} {
 		if strings.Contains(s, "#1f6feb") {
 			t.Error("the blue theme color is still set")
+		}
+	}
+}
+
+// Safari's Add to Dock and most installers ignore SVG manifest icons.
+func TestPNGAppIcons(t *testing.T) {
+	h := tokenHandler(t)
+	page := do(h, req{method: "GET", path: "/"}).Body.String()
+	if !strings.Contains(page, `<link rel="apple-touch-icon" href="/static/icons/icon-180.png">`) {
+		t.Error("index.html does not point apple-touch-icon at icon-180.png")
+	}
+	var m struct {
+		Icons []struct{ Src, Sizes, Type, Purpose string }
+	}
+	if err := json.Unmarshal(do(h, req{method: "GET", path: "/manifest.webmanifest"}).Body.Bytes(), &m); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{
+		"/static/icons/icon-192.png":          "192x192 any",
+		"/static/icons/icon-512.png":          "512x512 any",
+		"/static/icons/icon-maskable-512.png": "512x512 maskable",
+	}
+	for _, i := range m.Icons {
+		if w, ok := want[i.Src]; ok && w == i.Sizes+" "+i.Purpose && i.Type == "image/png" {
+			delete(want, i.Src)
+		}
+	}
+	for src, w := range want {
+		t.Errorf("manifest lacks PNG icon %s (%s)", src, w)
+	}
+	for _, p := range []string{"/static/icons/icon-180.png", "/static/icons/icon-192.png", "/static/icons/icon-512.png", "/static/icons/icon-maskable-512.png"} {
+		if r := do(h, req{method: "GET", path: p}); r.Code != http.StatusOK || r.Header().Get("Content-Type") != "image/png" {
+			t.Errorf("GET %s = %d %q", p, r.Code, r.Header().Get("Content-Type"))
 		}
 	}
 }
