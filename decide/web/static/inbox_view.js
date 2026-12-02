@@ -249,7 +249,7 @@ export function createInboxView({ root, toast, hint = () => '' }) {
           sections.push(fyiGroup(g.entries.length, rows, 'group-head'));
           continue;
         }
-        const head = el('div', { class: 'group-head' }, el('h2', { text: `${g.label} (${g.entries.length})` }));
+        const head = el('div', { class: 'group-head' }, el('h2', {}, g.label, el('span', { class: 'count', text: String(g.entries.length) })));
         sections.push(el('section', {}, head, rows));
       }
     } else if (view.rows.length) {
