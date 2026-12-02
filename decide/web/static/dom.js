@@ -26,3 +26,12 @@ export const keyHint = (text) => (text ? el('kbd', { class: 'key-hint', text, 'a
 export const linked = (text) => linkify(text).map((s) => (s.type === 'link'
   ? el('a', { href: s.href, target: '_blank', rel: 'noopener noreferrer', text: s.text })
   : document.createTextNode(s.text)));
+
+// syncThemeColor sets the browser's title bar color to the page's own
+// background, so a theme or style picked in Settings wins over the OS
+// scheme the static metas follow.
+export function syncThemeColor(doc = document, view = globalThis) {
+  const bg = view.getComputedStyle?.(doc.body ?? doc.documentElement)?.backgroundColor;
+  if (!bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)') return;
+  for (const m of doc.querySelectorAll('meta[name="theme-color"]')) m.setAttribute('content', bg);
+}

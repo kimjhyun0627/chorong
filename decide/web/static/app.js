@@ -2,7 +2,7 @@
 // textContent only; item text is never interpreted as HTML.
 import * as api from './api.js';
 import { createStore, parseRoute, freshness, busDown, SKINS, storedSkin } from './store.js';
-import { el } from './dom.js';
+import { el, syncThemeColor } from './dom.js';
 import { createInboxView } from './inbox_view.js';
 import { createThreadView } from './thread_view.js';
 import { createComposeView } from './compose_view.js';
@@ -42,8 +42,10 @@ function setTheme(t) {
 function applyTheme(t) {
   if (t === 'system') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', t);
+  syncThemeColor();
 }
 applyTheme(getTheme());
+window.matchMedia?.('(prefers-color-scheme: dark)').addEventListener?.('change', () => syncThemeColor());
 
 // Style: classic | air, persisted per browser. Independent of the theme.
 function getSkin() {
@@ -62,6 +64,7 @@ function setSkin(s) {
 function applySkin(s) {
   if (s === 'classic') document.documentElement.removeAttribute('data-skin');
   else document.documentElement.setAttribute('data-skin', s);
+  syncThemeColor();
 }
 applySkin(getSkin());
 // Archiving closed items once read is per browser and off unless turned on.
