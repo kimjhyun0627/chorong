@@ -11,8 +11,8 @@ import (
 var AutoArchiveQuietChoices = []int{0, 5, 10, 30, 60}
 
 // DefaultAutoArchiveQuietMinutes applies when ui.autoArchiveQuietMinutes
-// is unset: off.
-const DefaultAutoArchiveQuietMinutes = 0
+// is unset: ten minutes in this build.
+const DefaultAutoArchiveQuietMinutes = 10
 
 // CheckAutoArchiveQuietMinutes reports an error when minutes is set to a
 // value outside AutoArchiveQuietChoices.

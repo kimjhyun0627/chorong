@@ -163,7 +163,7 @@ export function createSettingsView({ root, toast, themes, getTheme, setTheme, sk
   // quietArchiveBox is the server's quiet-archive setting. It stays hidden
   // when the server has no settings to offer.
   function quietArchiveBox() {
-    const box = el('section', { 'aria-label': 'Inbox', hidden: true });
+    const box = el('div', { hidden: true });
     const seg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Archive quiet threads after' });
     let current = null;
     const draw = () => seg.replaceChildren(...QUIET_CHOICES.map((m) => btn(quietLabel(m), async () => {
@@ -173,8 +173,8 @@ export function createSettingsView({ root, toast, themes, getTheme, setTheme, sk
         draw();
       } catch { toast('Could not save. Try again.'); }
     }, '', { 'aria-pressed': String(m === current) })));
-    box.append(el('h3', { text: 'Inbox' }), el('p', { class: 'muted seg-label', text: 'Archive quiet threads after' }), seg,
-      el('p', { class: 'muted', text: 'A thread that does not need you (a report after your answer, a closed thread, a note) is archived once it has had no new message for this long. Threads waiting on your answer never are. The server does this, so it works with no browser open.' }));
+    box.append(el('p', { class: 'muted seg-label', text: 'Archive quiet threads after' }), seg,
+      el('p', { class: 'muted', text: 'A thread that does not need you (a report after your answer, a closed thread, a note) is archived once it has had no new message for this long, read or not. Threads waiting on your answer never are. The server does this, so it works with no browser open. It runs alongside "Archive closed items once read": whichever comes first takes the thread out.' }));
     api.settings().then((st) => {
       current = st?.autoArchiveQuietMinutes ?? null;
       draw();
