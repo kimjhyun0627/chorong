@@ -231,7 +231,10 @@ function render() {
   $('back').href = lastFolderHash;
   const thread = route.name === 'item' ? state.items.find((x) => x.id === route.arg) : null;
   $('title').textContent = (thread && subjectOf(thread)) || TITLES[route.name];
-  $('fresh').textContent = freshness(conn, state.syncedAt);
+  const fresh = $('fresh');
+  fresh.textContent = freshness(conn, state.syncedAt);
+  fresh.title = fresh.textContent;
+  fresh.dataset.conn = conn;
   const bus = state.busHealth;
   const bad = busDown(bus);
   $('banner').hidden = !bad;
