@@ -2,6 +2,7 @@
 // decision options, and the pinned reply box with draft sync. All text is
 // set with textContent or text nodes; item text is never parsed as HTML.
 import { icon, withIcon, sendButton } from './icons.js';
+import { createAttachTray } from './attach_view.js';
 import * as api from './api.js';
 import { el, btn, autosize as fitText } from './dom.js';
 import { renderText } from './text_view.js';
@@ -430,7 +431,7 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
 
   function updateReplyChrome() {
     const { ta, form, archiveBtn, chip, banner } = cur.refs;
-    const empty = ta.value.trim() === '';
+    const empty = ta.value.trim() === '' && !cur.refs.attach.count();
     const focused = form.contains(document.activeElement);
     form.classList.toggle('collapsed', empty && !focused && !cur.pending);
     archiveBtn.hidden = !canSendAndArchive(cur.item, cur.pending);
@@ -495,7 +496,10 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
   function send(andArchive) {
     const it = cur.item;
     const text = cur.refs.ta.value;
-    if (text.trim() === '' && !cur.pending) return;
+    const { attach } = cur.refs;
+    if (text.trim() === '' && !cur.pending && !attach.count()) return;
+    if (attach.busy()) { toast('Wait for the images to finish uploading.'); return; }
+    if (cur.pending && attach.count()) { toast('Send the answer first; images go with a reply.'); return; }
     // A reply nobody may read waits for a second Enter or Send anyway.
     if (!cur.pending && closedReplyHint(it)?.confirm && !cur.closedArmed) {
       cur.closedArmed = true;
@@ -529,7 +533,7 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
 
   async function deliver(andArchive, route) {
     const it = cur.item;
-    const plan = replyPlan(it, cur.refs.ta.value, { route, pending: cur.pending, values: valuesFor(cur.pending?.item ?? it) });
+    const plan = replyPlan(it, cur.refs.ta.value, { route, pending: cur.pending, values: valuesFor(cur.pending?.item ?? it), attachments: cur.refs.attach.refs() });
     cur.sending = true;
     updateReplyChrome();
     let moveOn = false;
@@ -538,6 +542,7 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
       moveOn = plan.op === 'answer' || andArchive;
       cur.notice = res.notifyError ? `Sent, but notifying the agent failed: ${res.notifyError}` : '';
       cur.refs.ta.value = '';
+      cur.refs.attach.clear();
       cur.pending = null;
       cur.route = '';
       cur.sentByMe = true;
@@ -560,6 +565,7 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
   function discard() {
     const run = async () => {
       cur.refs.ta.value = '';
+      cur.refs.attach.clear();
       cur.pending = null;
       autosize();
       await cur.sync.discard();
@@ -577,9 +583,12 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
     archiveBtn.addEventListener('click', () => send(true));
     const chip = el('div', { class: 'pending-chip', hidden: true });
     const banner = el('div', { class: 'reply-banners' });
+    const attach = createAttachTray({ toast, onChange: () => { if (cur?.refs.attach === attach) updateReplyChrome(); } });
     const pill = btn('New message ↓', () => { toBottom(); pill.hidden = true; }, 'new-pill');
     pill.hidden = true;
-    const form = el('form', { class: 'reply collapsed', autocomplete: 'off' }, pill, banner, chip, el('div', { class: 'reply-row' }, el('div', { class: 'reply-field' }, ta, send_), archiveBtn));
+    const field = el('div', { class: 'reply-field' }, ...(attach.button ? [attach.button] : []), ta, send_);
+    const form = el('form', { class: 'reply collapsed', autocomplete: 'off' }, pill, banner, chip, attach.tray, el('div', { class: 'reply-row' }, field, archiveBtn), attach.input);
+    attach.listen(ta, form);
     form.addEventListener('submit', (e) => { e.preventDefault(); send(false); });
     ta.addEventListener('input', () => {
       cur.sync.edit(ta.value);
@@ -588,7 +597,7 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
     });
     form.addEventListener('focusin', updateReplyChrome);
     form.addEventListener('focusout', () => setTimeout(() => { if (cur) updateReplyChrome(); }, 0));
-    return { form, ta, send: send_, archiveBtn, chip, banner, pill };
+    return { form, ta, send: send_, archiveBtn, chip, banner, pill, attach };
   }
 
   function refreshHints() {

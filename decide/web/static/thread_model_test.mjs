@@ -528,3 +528,13 @@ test('closedReplyHint: warn before a reply no agent will see on a closed thread'
   assert.deepEqual(closedReplyHint(it({ state: 'withdrawn', notifyPane: 'agentbus:ruff' })),
     { text: 'This thread was withdrawn. decide does not accept a reply here.', confirm: false });
 });
+
+test('replyPlan sends images with a reply, also with no text', () => {
+  const att = [{ name: 'shot.png', sha256: 'ab' }];
+  const plain = { id: 'D-1', state: 'open', kind: 'relay', owner: 'o', messages: [] };
+  assert.deepEqual(replyPlan(plain, '', { attachments: att }), { op: 'reply', id: 'D-1', body: { text: '', attachments: att } });
+  assert.equal('attachments' in replyPlan(plain, 'hi').body, false);
+  const q = { ...plain, freeText: true, options: [{ key: 'a', label: 'A' }] };
+  assert.equal(replyPlan(q, 'see this', { attachments: att }).op, 'reply', 'an image goes in a reply, not an answer');
+  assert.equal(replyPlan(q, 'see this').op, 'answer');
+});
