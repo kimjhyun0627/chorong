@@ -68,3 +68,9 @@ test('storedSkin keeps known styles, reads the old glass name as air, else nothi
   assert.equal(storedSkin('bogus'), null);
   assert.equal(storedSkin(null), null);
 });
+
+test('a stream with no frame for longer than STREAM_STALE_MS is stale', () => {
+  assert.ok(!streamStale(1000, 1000 + STREAM_STALE_MS), 'at the limit it is still live');
+  assert.ok(streamStale(1000, 1001 + STREAM_STALE_MS));
+  assert.ok(STREAM_STALE_MS > 25000, 'longer than the server ping interval');
+});
