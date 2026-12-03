@@ -316,8 +316,7 @@ button.option .rec { font-size: .7rem; font-weight: 700; border: 1px solid curre
 .feed-compose-form { display: flex; gap: .5rem; align-items: flex-end; }
 .feed-compose-form > .reply-field { flex: 1; }
 /* One line fills the box with the text centered; more lines grow it. Send
-   sits inside the box's padding in its bottom-right corner, its corner
-   nested in the box's: faint and off while the box is empty, charcoal
+   is a circle inside the box's padding in its bottom-right corner: faint and off while the box is empty, charcoal
    once it holds text. Send & Archive sits beside the box. */
 .reply-row { display: flex; gap: .5rem; align-items: flex-end; }
 .reply-row > .reply-field { flex: 1; min-width: 0; }
@@ -325,20 +324,20 @@ button.option .rec { font-size: .7rem; font-weight: 700; border: 1px solid curre
 :root .reply-row > button.reply-archive { flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 1.1rem; color: var(--text); border: 1px solid var(--border); border-radius: var(--reply-r); background: var(--bg); box-shadow: none; }
 [data-skin="air"] .reply-row > button.reply-archive { background: var(--well); box-shadow: inset 0 .5px 1px rgba(0, 0, 0, .10); }
 :root .reply-row > button.reply-archive:disabled { cursor: default; color: var(--muted); opacity: .5; }
-/* The box and Send & Archive share the bar's curvature rather than nesting
-   inside it; the send button nests in the box, its radius the box's minus
-   the gap, with a floor so it stays visibly round. */
-.reply { --reply-r: .5rem; --send-inset: .375rem; --send-r: max(.25rem, calc(var(--reply-r) - var(--send-inset))); }
-[data-skin="air"] .reply { --bar-inset: .5rem; --bar-r: calc(var(--pane-radius) - 1px); --reply-r: var(--bar-r); }
+/* The box and Send & Archive are capsules: half the one-line height, kept
+   as the box grows, so a tall box rounds only its ends. The buttons inside
+   the box are circles. These are true round ends, not squircles. */
+.reply { --reply-r: 1.375rem; --send-inset: .375rem; --send-r: 1rem; }
+[data-skin="air"] .reply { --bar-inset: .5rem; --bar-r: calc(var(--pane-radius) - 1px); }
 /* The bar keeps one inset on every side, phone too; its top border counts
    toward the top one. An empty banner row takes no grid row or gap. */
 [data-skin="air"] .reply { padding: calc(var(--bar-inset) - 1px) var(--bar-inset) var(--bar-inset); }
 .reply-banners { display: grid; gap: .5rem; }
 .reply-banners > p { margin: 0; }
 .reply-banners:empty { display: none; }
-@supports (corner-shape: squircle) { :is(.topbar, .nav, .list, .detail, .reply, .reply-text, .send-btn, .reply-archive, .msg, .post-bubble) { corner-shape: squircle; } }
+@supports (corner-shape: squircle) { :is(.topbar, .nav, .list, .detail, .reply, .msg, .post-bubble) { corner-shape: squircle; } }
 .reply-field { position: relative; }
-.reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }
+.reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem 1rem; border-radius: var(--reply-r); }
 :root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: var(--send-r); display: grid; place-items: center; font-size: 1.1rem; color: var(--bg); background: color-mix(in srgb, var(--text) 88%, var(--bg)); box-shadow: none; }
 .send-btn::after { content: ""; position: absolute; inset: -.375rem; }
 /* On a touch screen the attach button mirrors Send on the box's left. */
@@ -493,9 +492,6 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
   --window-radius: 26px; --frame-inset: 10px;
   --pane-radius: calc(var(--window-radius) - var(--frame-inset));
   --card-radius: max(.5rem, calc(var(--pane-radius) - .5rem));
-  /* Bubbles nest in the pane's padding; that leaves next to nothing, so a
-     floor keeps them round. The corner by the sender keeps a quarter. */
-  --bubble-r: max(.875rem, calc(var(--pane-radius) - 1rem)); --bubble-tail: calc(var(--bubble-r) / 4);
   --bg: #f4f4f5; --surface: rgba(255, 255, 255, .78); --text: #18181a; --muted: #6b6b70;
   --border: rgba(0, 0, 0, .10); --accent: #2a2a2e; --accent-text: #ffffff;
   --danger: #b42318; --warn-bg: rgba(0, 0, 0, .06);
@@ -651,7 +647,7 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
    a light pill on dark. The pending answer card keeps the soft tint. */
 :root[data-skin="air"] { --mine-tint: color-mix(in srgb, var(--text) 7%, transparent); --mine-solid: color-mix(in srgb, var(--text) 88%, var(--bg)); }
 [data-skin="air"] .msg.mine {
-  align-self: flex-end; max-width: 70%; border: 0; border-radius: var(--bubble-r); color: var(--text); background: var(--mine-tint); box-shadow: none;
+  align-self: flex-end; max-width: 70%; border: 0; border-radius: var(--bubble-r) var(--bubble-tail) var(--bubble-r) var(--bubble-r); color: var(--text); background: var(--mine-tint); box-shadow: none;
 }
 [data-skin="air"] .msg.mine:not(.pending-answer) { margin-bottom: 1rem; color: var(--bg); background: var(--mine-solid); }
 [data-skin="air"] .msg.mine:not(.pending-answer) .msg-head { position: absolute; top: 100%; right: .25rem; margin-top: .15rem; font-size: .7rem; white-space: nowrap; }
@@ -738,7 +734,10 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
 .post-head .id { font-size: .78rem; color: var(--muted); text-decoration: none; }
 .post-head .id:hover { text-decoration: underline; }
 .post-head time { font-size: .78rem; color: var(--muted); }
-.post-bubble { position: relative; border: 1px solid var(--border); border-radius: .25rem .875rem .875rem .875rem; padding: .6rem 2.75rem .6rem .8rem; background: var(--surface); cursor: pointer; }
+/* Bubbles match the reply box's capsule. The corner by the sender is the
+   tail, a quarter of that: top left for theirs, top right for mine. */
+:root { --bubble-r: 1.375rem; --bubble-tail: calc(var(--bubble-r) / 4); }
+.post-bubble { position: relative; border: 1px solid var(--border); border-radius: var(--bubble-tail) var(--bubble-r) var(--bubble-r) var(--bubble-r); padding: .6rem 2.75rem .6rem .8rem; background: var(--surface); cursor: pointer; }
 .post-bubble > .post-menu { position: absolute; top: .35rem; right: .35rem; }
 .post[aria-current="true"] .post-bubble { outline: 2px solid var(--accent); outline-offset: 1px; }
 .post-bubble .text .para:first-child { font-weight: 600; }
@@ -814,7 +813,6 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
 :root[data-skin="air"] { --hover-tint: color-mix(in srgb, var(--text) 4%, transparent); --current-tint: color-mix(in srgb, var(--text) 8%, transparent); }
 [data-skin="air"] .row:hover, [data-skin="air"] .channel:hover { background: var(--hover-tint); box-shadow: none; }
 [data-skin="air"] .row[aria-current="true"], [data-skin="air"] .channel[aria-current="true"] { background: var(--current-tint); box-shadow: none; }
-[data-skin="air"] .post-bubble { border-radius: var(--bubble-tail) var(--bubble-r) var(--bubble-r) var(--bubble-r); }
 [data-skin="air"] .post[aria-current="true"] .post-bubble { outline: 0; background: color-mix(in srgb, var(--text) 8%, var(--surface)); }
 [data-skin="air"] .row:focus-visible, [data-skin="air"] .channel:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 [data-skin="air"] .post-bubble:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

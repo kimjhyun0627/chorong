@@ -503,13 +503,14 @@ func TestAirHeaderPillsSkipMenuItems(t *testing.T) {
 	}
 }
 
-// My messages are flat tinted pills with the time outside, agent bubbles
+// My messages are flat tinted pills with the time outside and the tail on
+// the top right, mirroring agent bubbles' top left; agent bubbles
 // have no depth, and neither carries a shadow or gradient.
 func TestAirBubblesAreFlat(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
 		`border-radius: var(--bubble-tail) var(--bubble-r) var(--bubble-r) var(--bubble-r); background: var(--surface); box-shadow: none;`,
-		`align-self: flex-end; max-width: 70%; border: 0; border-radius: var(--bubble-r); color: var(--text); background: var(--mine-tint); box-shadow: none;`,
+		`align-self: flex-end; max-width: 70%; border: 0; border-radius: var(--bubble-r) var(--bubble-tail) var(--bubble-r) var(--bubble-r); color: var(--text); background: var(--mine-tint); box-shadow: none;`,
 		`[data-skin="air"] .msg.mine:not(.pending-answer) .msg-head { position: absolute; top: 100%; right: .25rem;`,
 		`[data-skin="air"] .msg.mine:not(.pending-answer) .msg-head .who { display: none; }`,
 		`:root[data-skin="air"] { --mine-tint: color-mix(in srgb, var(--text) 7%, transparent); --mine-solid: color-mix(in srgb, var(--text) 88%, var(--bg)); }`,
@@ -935,7 +936,7 @@ func TestTouchBubbleMenuIsABareIcon(t *testing.T) {
 func TestFeedPostMenuSitsInTheBubbleCorner(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`.post-bubble { position: relative; border: 1px solid var(--border); border-radius: .25rem .875rem .875rem .875rem; padding: .6rem 2.75rem .6rem .8rem;`,
+		`.post-bubble { position: relative; border: 1px solid var(--border); border-radius: var(--bubble-tail) var(--bubble-r) var(--bubble-r) var(--bubble-r); padding: .6rem 2.75rem .6rem .8rem;`,
 		`.post-bubble > .post-menu { position: absolute; top: .35rem; right: .35rem; }`,
 	} {
 		if !strings.Contains(css, want) {
@@ -945,20 +946,21 @@ func TestFeedPostMenuSitsInTheBubbleCorner(t *testing.T) {
 }
 
 // One line fills the 44px box with the text centered. The bar's corner
-// follows the pane's; the box and Send & Archive share the bar's curvature;
-// the send button nests in the box, its radius the box's minus the gap, with
-// a floor; bubbles nest in the pane's padding, with a floor. The send button has a 44px hit area, and the text keeps room
-// on its right so no line runs under it.
+// follows the pane's; the box and Send & Archive are 22px capsules with
+// true round ends, the buttons inside the box 32px circles; bubbles share
+// the capsule radius, their tail a quarter of it. The send button has a
+// 44px hit area, and the text keeps room on its right so no line runs
+// under it.
 func TestSendIconSitsInsideTheMessageBox(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`.reply { --reply-r: .5rem; --send-inset: .375rem; --send-r: max(.25rem, calc(var(--reply-r) - var(--send-inset))); }`,
-		`[data-skin="air"] .reply { --bar-inset: .5rem; --bar-r: calc(var(--pane-radius) - 1px); --reply-r: var(--bar-r); }`,
+		`.reply { --reply-r: 1.375rem; --send-inset: .375rem; --send-r: 1rem; }`,
+		`[data-skin="air"] .reply { --bar-inset: .5rem; --bar-r: calc(var(--pane-radius) - 1px); }`,
 		`  [data-skin="air"] .reply { border-radius: var(--bar-r); }`,
-		`@supports (corner-shape: squircle) { :is(.topbar, .nav, .list, .detail, .reply, .reply-text, .send-btn, .reply-archive, .msg, .post-bubble) { corner-shape: squircle; } }`,
-		`  --bubble-r: max(.875rem, calc(var(--pane-radius) - 1rem)); --bubble-tail: calc(var(--bubble-r) / 4);`,
+		`@supports (corner-shape: squircle) { :is(.topbar, .nav, .list, .detail, .reply, .msg, .post-bubble) { corner-shape: squircle; } }`,
+		`:root { --bubble-r: 1.375rem; --bubble-tail: calc(var(--bubble-r) / 4); }`,
 		`.reply-field { position: relative; }`,
-		`.reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }`,
+		`.reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem 1rem; border-radius: var(--reply-r); }`,
 		`:root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: var(--send-r);`,
 		`.send-btn::after { content: ""; position: absolute; inset: -.375rem; }`,
 		`.reply-field:has(> .attach-btn) > .reply-text { padding-left: 3rem; }`,
