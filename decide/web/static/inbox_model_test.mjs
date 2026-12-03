@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   badgeOf, effectiveClass, hasUnread, unreadCount, sortItems, inboxEntries, selectFolder,
   matchesQuery, filterEntries, snippet, undelivered, draftMark, lastStamp, relativeAge,
-  deadlineLabel, inboxView, subjectOf,
+  deadlineLabel, inboxView, subjectOf, waitingCount,
 } from './inbox_model.js';
 
 const T = (m) => new Date(Date.UTC(2026, 0, 1, 0, m)).toISOString();
@@ -365,4 +365,15 @@ test('subjectOf is the question on one line, never the latest reply', () => {
   assert.equal(subjectOf(item('N-2', { question: '', verbatim: '  a  note ' })), 'a note');
   assert.equal(subjectOf(item('X-3', { question: '' })), '');
   assert.equal(subjectOf(null), '');
+});
+
+test('waitingCount counts threads waiting on me, not unread ones', () => {
+  const agent = (m, o = {}) => ({ author: 'agent-a', time: T(m), text: 'x', ...o });
+  const waiting = item('D-1', { messages: [agent(1)], readAt: T(5) });
+  const unreadFyi = item('F-2', { state: 'answered', answeredAt: T(2), messages: [agent(1), { author: 'human', time: T(2), text: 'a' }, agent(3)] });
+  const readNote = item('N-3', { class: 'note', messages: [agent(1)], readAt: T(5) });
+  const unreadNote = item('N-4', { class: 'note', messages: [agent(1)] });
+  const now = Date.parse(T(10));
+  assert.equal(waitingCount([waiting, unreadFyi, readNote, unreadNote], now), 2);
+  assert.equal(waitingCount([], now), 0);
 });
