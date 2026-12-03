@@ -252,7 +252,11 @@ func TestReplyBoxSitsOnThePaneBottom(t *testing.T) {
 		"  .detail:has(.reply) { padding-bottom: 0; }",
 		".reply { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); margin: 0 -1rem; padding: .5rem 1rem;",
 		"  .reply { bottom: 0; padding-bottom: 1rem; }",
-		`  [data-skin="air"] .reply { padding: var(--bar-inset); border-radius: var(--bar-r); }`,
+		`  [data-skin="air"] .reply { border-radius: var(--bar-r); }`,
+		`[data-skin="air"] .reply { padding: calc(var(--bar-inset) - 1px) var(--bar-inset) var(--bar-inset); }`,
+		`.reply-banners { display: grid; gap: .5rem; }`,
+		`.reply-banners > p { margin: 0; }`,
+		`.reply-banners:empty { display: none; }`,
 		".reply-text:focus-visible { outline: none; border-color: color-mix(in srgb, var(--text) 35%, transparent); box-shadow: 0 0 0 .1875rem color-mix(in srgb, var(--accent) 14%, transparent); }",
 	} {
 		if !strings.Contains(css, want) {
@@ -917,7 +921,7 @@ func TestConnectionStateShowsAsADot(t *testing.T) {
 func TestTouchBubbleMenuIsABareIcon(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`@media (hover: none) { :root :is(.msg-actions, .post-menu) > button.row-more { border-color: transparent; background: transparent; box-shadow: none; } }`,
+		`@media (hover: none) { :root :is(.msg-actions, .post-menu) > button.row-more { border-color: transparent; background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; } }`,
 		`  :root button:is(.row-more, .side-more, .menu-btn)::after { content: ""; position: absolute; inset: -.375rem; }`,
 	} {
 		if !strings.Contains(css, want) {
@@ -948,7 +952,7 @@ func TestSendIconSitsInsideTheMessageBox(t *testing.T) {
 	for _, want := range []string{
 		`.reply { --reply-r: .5rem; --send-inset: .375rem; --send-r: max(.25rem, calc(var(--reply-r) - var(--send-inset))); }`,
 		`[data-skin="air"] .reply { --bar-inset: .5rem; --bar-r: calc(var(--pane-radius) - 1px); --reply-r: max(.375rem, calc(var(--bar-r) - var(--bar-inset))); }`,
-		`  [data-skin="air"] .reply { padding: var(--bar-inset); border-radius: var(--bar-r); }`,
+		`  [data-skin="air"] .reply { border-radius: var(--bar-r); }`,
 		`@supports (corner-shape: squircle) { :is(.topbar, .nav, .list, .detail, .reply, .reply-text, .send-btn, .reply-archive, .msg, .post-bubble) { corner-shape: squircle; } }`,
 		`  --bubble-r: max(.875rem, calc(var(--pane-radius) - 1rem)); --bubble-tail: calc(var(--bubble-r) / 4);`,
 		`.reply-field { position: relative; }`,
