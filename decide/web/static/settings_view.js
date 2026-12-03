@@ -1,4 +1,4 @@
-// Settings: theme, auto-archive of read closed items, Web Push (subscribe, per-class filters, quiet hours,
+// Settings: theme, Web Push (subscribe, per-class filters, quiet hours,
 // test), and session. Built once per entry so live updates never reset a
 // form. Push endpoints and keys are passed to the API and never shown.
 import * as api from './api.js';
@@ -32,7 +32,7 @@ export function checkRow(id, label, get, set) {
   return el('label', { class: 'check-row', for: id }, box, ' ' + label);
 }
 
-export function createSettingsView({ root, toast, themes, getTheme, setTheme, skins = [], getSkin, setSkin, autoArchive, getKeyHints, setKeyHints, connection, signOut }) {
+export function createSettingsView({ root, toast, themes, getTheme, setTheme, skins = [], getSkin, setSkin, getKeyHints, setKeyHints, connection, signOut }) {
   let active = false;
   let authRequired = false;
   const push = { support: null, reg: null, sub: null, view: null, hubOn: true, form: formFromSub(null), msg: '', busy: false, loaded: false };
@@ -197,12 +197,7 @@ export function createSettingsView({ root, toast, themes, getTheme, setTheme, sk
     connNode = el('p', { role: 'status' });
     const session = el('section', { 'aria-label': 'Session' }, el('h3', { text: 'Session' }), connNode);
     if (authRequired) session.append(el('p', {}, btn('Sign out', signOut)));
-    const auto = el('input', { type: 'checkbox', id: 'auto-archive', class: 'check' });
-    auto.checked = autoArchive.get();
-    auto.addEventListener('change', () => autoArchive.set(auto.checked));
     const inbox = el('section', { 'aria-label': 'Inbox' }, el('h3', { text: 'Inbox' }),
-      el('label', { class: 'check-row', for: 'auto-archive' }, auto, ' Archive closed items once read'),
-      el('p', { class: 'muted', text: 'An item the agent closed, or one you answered that the agent only reported back on, leaves the inbox after you have read it. A newer message keeps it.' }),
       quietArchiveBox());
     const hints = checkRow('key-hints', 'Show shortcut hints', getKeyHints, setKeyHints);
     root.replaceChildren(el('h2', { text: 'Settings' }), el('h3', { text: 'Appearance' }), ...seg, ...style, hints, inbox, pushBox, session);

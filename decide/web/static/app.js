@@ -16,7 +16,6 @@ import { createLayout } from './layout_view.js';
 import { openAskCount } from './asks_model.js';
 import { unreadCount, selectFolder } from './inbox_model.js';
 import { createKeymap, isTextField } from './keymap.js';
-import { createAutoArchiver } from './auto_archive.js';
 import { toggleHelp, isHelpOpen, closeHelp } from './help_sheet.js';
 
 import { createToast } from './toast.js';
@@ -64,17 +63,6 @@ function applySkin(s) {
   syncThemeColor();
 }
 applySkin(getSkin());
-// Archiving closed items once read is per browser and off unless turned on.
-const AUTO_ARCHIVE_DEFAULT = true;
-function getAutoArchive() {
-  try { const v = localStorage.getItem('autoArchive'); if (v === '1' || v === '0') return v === '1'; } catch { /* private mode */ }
-  return AUTO_ARCHIVE_DEFAULT;
-}
-const autoArchiver = createAutoArchiver({ enabled: getAutoArchive, archive: api.archive, toast });
-function setAutoArchive(on) {
-  try { localStorage.setItem('autoArchive', on ? '1' : '0'); } catch { /* private mode */ }
-  if (on && started) autoArchiver.sweep(store.state.items ?? []);
-}
 // Shortcut hints: shown unless turned off, per browser. The shortcuts work
 // either way.
 const KEY_HINTS_DEFAULT = false;
@@ -202,7 +190,6 @@ const contactsView = createContactsView({
 const asksView = createAsksView({ root: $('main'), toast });
 const settingsView = createSettingsView({
   root: $('main'), toast, themes: THEMES, getTheme, setTheme, skins: SKINS, getSkin, setSkin, getKeyHints, setKeyHints,
-  autoArchive: { get: getAutoArchive, set: setAutoArchive },
   connection: () => connState,
   signOut: async () => { try { await api.logout(); } catch { /* ignore */ } showLogin(); },
 });
@@ -243,7 +230,6 @@ function render() {
 store.subscribe((state, conn) => {
   connState = conn;
   render();
-  if (started) autoArchiver.sweep(state.items ?? []);
 });
 
 window.addEventListener('hashchange', () => {
