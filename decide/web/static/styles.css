@@ -304,7 +304,7 @@ button.option .rec { font-size: .7rem; font-weight: 700; border: 1px solid curre
 @media (min-width: 640px) {
   .detail:has(.reply) { padding-bottom: 0; }
   .reply { bottom: 0; padding-bottom: 1rem; }
-  [data-skin="air"] .reply { border-radius: 0 0 calc(var(--pane-radius, 1.375rem) - 1px) calc(var(--pane-radius, 1.375rem) - 1px); }
+  [data-skin="air"] .reply { padding: var(--bar-inset); border-radius: var(--bar-r); }
 }
 /* A channel's message box sits under its feed like a thread's reply box. */
 .feed-compose { position: sticky; bottom: 0; margin-top: .5rem; }
@@ -325,11 +325,15 @@ button.option .rec { font-size: .7rem; font-weight: 700; border: 1px solid curre
 :root .reply-row > button.reply-archive { flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 1.1rem; color: var(--text); border: 1px solid var(--border); border-radius: var(--reply-r); background: var(--bg); box-shadow: none; }
 [data-skin="air"] .reply-row > button.reply-archive { background: var(--well); box-shadow: inset 0 .5px 1px rgba(0, 0, 0, .10); }
 :root .reply-row > button.reply-archive:disabled { cursor: default; color: var(--muted); opacity: .5; }
-.reply { --reply-r: .5rem; --send-inset: .375rem; }
-[data-skin="air"] .reply { --reply-r: .4375rem; }
+/* Corners nest: the bar's follows the pane's, the box's the bar's, the
+   send button's the box's, each its parent's minus the gap between them,
+   with a floor so the innermost stays visibly round. */
+.reply { --reply-r: .5rem; --send-inset: .375rem; --send-r: max(.25rem, calc(var(--reply-r) - var(--send-inset))); }
+[data-skin="air"] .reply { --bar-inset: .5rem; --bar-r: calc(var(--pane-radius) - 1px); --reply-r: max(.375rem, calc(var(--bar-r) - var(--bar-inset))); }
+@supports (corner-shape: squircle) { :is(.topbar, .nav, .list, .detail, .reply, .reply-text, .send-btn, .reply-archive, .msg, .post-bubble) { corner-shape: squircle; } }
 .reply-field { position: relative; }
 .reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }
-:root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: calc(var(--reply-r) - var(--send-inset)); display: grid; place-items: center; font-size: 1.1rem; color: var(--bg); background: color-mix(in srgb, var(--text) 88%, var(--bg)); box-shadow: none; }
+:root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: var(--send-r); display: grid; place-items: center; font-size: 1.1rem; color: var(--bg); background: color-mix(in srgb, var(--text) 88%, var(--bg)); box-shadow: none; }
 .send-btn::after { content: ""; position: absolute; inset: -.375rem; }
 .send-btn .icon { transform: translate(-.0625rem, .0625rem); }
 :root .reply .reply-field > button.send-btn:disabled { cursor: default; background: color-mix(in srgb, var(--text) 18%, var(--bg)); }
@@ -466,6 +470,9 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
   --window-radius: 26px; --frame-inset: 10px;
   --pane-radius: calc(var(--window-radius) - var(--frame-inset));
   --card-radius: max(.5rem, calc(var(--pane-radius) - .5rem));
+  /* Bubbles nest in the pane's padding; that leaves next to nothing, so a
+     floor keeps them round. The corner by the sender keeps a quarter. */
+  --bubble-r: max(.875rem, calc(var(--pane-radius) - 1rem)); --bubble-tail: calc(var(--bubble-r) / 4);
   --bg: #f4f4f5; --surface: rgba(255, 255, 255, .78); --text: #18181a; --muted: #6b6b70;
   --border: rgba(0, 0, 0, .10); --accent: #2a2a2e; --accent-text: #ffffff;
   --danger: #b42318; --warn-bg: rgba(0, 0, 0, .06);
@@ -613,7 +620,7 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
 [data-skin="air"] .messages { display: flex; flex-direction: column; gap: .6rem; padding: .25rem 0; }
 [data-skin="air"] .msg {
   position: relative; align-self: flex-start; max-width: min(46rem, 92%); padding: .55rem .85rem; border: 1px solid var(--glass-edge);
-  border-radius: .25rem 1rem 1rem 1rem; background: var(--surface); box-shadow: none;
+  border-radius: var(--bubble-tail) var(--bubble-r) var(--bubble-r) var(--bubble-r); background: var(--surface); box-shadow: none;
 }
 /* Mine is a flat tint a step off the pane, sized to its text. It is always
    me, so it has no name, and its time sits under it, outside. */
@@ -621,7 +628,7 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
    a light pill on dark. The pending answer card keeps the soft tint. */
 :root[data-skin="air"] { --mine-tint: color-mix(in srgb, var(--text) 7%, transparent); --mine-solid: color-mix(in srgb, var(--text) 88%, var(--bg)); }
 [data-skin="air"] .msg.mine {
-  align-self: flex-end; max-width: 70%; border: 0; border-radius: .875rem; color: var(--text); background: var(--mine-tint); box-shadow: none;
+  align-self: flex-end; max-width: 70%; border: 0; border-radius: var(--bubble-r); color: var(--text); background: var(--mine-tint); box-shadow: none;
 }
 [data-skin="air"] .msg.mine:not(.pending-answer) { margin-bottom: 1rem; color: var(--bg); background: var(--mine-solid); }
 [data-skin="air"] .msg.mine:not(.pending-answer) .msg-head { position: absolute; top: 100%; right: .25rem; margin-top: .15rem; font-size: .7rem; white-space: nowrap; }
@@ -784,6 +791,7 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
 :root[data-skin="air"] { --hover-tint: color-mix(in srgb, var(--text) 4%, transparent); --current-tint: color-mix(in srgb, var(--text) 8%, transparent); }
 [data-skin="air"] .row:hover, [data-skin="air"] .channel:hover { background: var(--hover-tint); box-shadow: none; }
 [data-skin="air"] .row[aria-current="true"], [data-skin="air"] .channel[aria-current="true"] { background: var(--current-tint); box-shadow: none; }
+[data-skin="air"] .post-bubble { border-radius: var(--bubble-tail) var(--bubble-r) var(--bubble-r) var(--bubble-r); }
 [data-skin="air"] .post[aria-current="true"] .post-bubble { outline: 0; background: color-mix(in srgb, var(--text) 8%, var(--surface)); }
 [data-skin="air"] .row:focus-visible, [data-skin="air"] .channel:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 [data-skin="air"] .post-bubble:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

@@ -242,16 +242,17 @@ func TestComposeIsInTheTopBar(t *testing.T) {
 
 // The pane's bottom padding below a sticky reply box lets messages scroll
 // through underneath it, so the box looks cut off: the reply box sits on the
-// pane's bottom edge as a full-width footer and carries the pane's padding on
-// every side itself, rounded like the pane in Air. Its focused field gets a
-// soft ring, not the heavy default outline.
+// pane's bottom edge as a full-width footer and carries its own padding. In
+// Air it is a card rounded on all four corners, nested in the pane's, with a
+// tighter inset so the box inside keeps a visible corner. Its focused field
+// gets a soft ring, not the heavy default outline.
 func TestReplyBoxSitsOnThePaneBottom(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
 		"  .detail:has(.reply) { padding-bottom: 0; }",
 		".reply { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); margin: 0 -1rem; padding: .5rem 1rem;",
 		"  .reply { bottom: 0; padding-bottom: 1rem; }",
-		`  [data-skin="air"] .reply { border-radius: 0 0 calc(var(--pane-radius, 1.375rem) - 1px) calc(var(--pane-radius, 1.375rem) - 1px); }`,
+		`  [data-skin="air"] .reply { padding: var(--bar-inset); border-radius: var(--bar-r); }`,
 		".reply-text:focus-visible { outline: none; border-color: color-mix(in srgb, var(--text) 35%, transparent); box-shadow: 0 0 0 .1875rem color-mix(in srgb, var(--accent) 14%, transparent); }",
 	} {
 		if !strings.Contains(css, want) {
@@ -501,8 +502,8 @@ func TestAirHeaderPillsSkipMenuItems(t *testing.T) {
 func TestAirBubblesAreFlat(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`border-radius: .25rem 1rem 1rem 1rem; background: var(--surface); box-shadow: none;`,
-		`align-self: flex-end; max-width: 70%; border: 0; border-radius: .875rem; color: var(--text); background: var(--mine-tint); box-shadow: none;`,
+		`border-radius: var(--bubble-tail) var(--bubble-r) var(--bubble-r) var(--bubble-r); background: var(--surface); box-shadow: none;`,
+		`align-self: flex-end; max-width: 70%; border: 0; border-radius: var(--bubble-r); color: var(--text); background: var(--mine-tint); box-shadow: none;`,
 		`[data-skin="air"] .msg.mine:not(.pending-answer) .msg-head { position: absolute; top: 100%; right: .25rem;`,
 		`[data-skin="air"] .msg.mine:not(.pending-answer) .msg-head .who { display: none; }`,
 		`:root[data-skin="air"] { --mine-tint: color-mix(in srgb, var(--text) 7%, transparent); --mine-solid: color-mix(in srgb, var(--text) 88%, var(--bg)); }`,
@@ -937,17 +938,22 @@ func TestFeedPostMenuSitsInTheBubbleCorner(t *testing.T) {
 	}
 }
 
-// One line fills the 44px box with the text centered. The send button sits
-// inside the box's padding, its corner concentric with the box's, with a
-// 44px hit area, and the text keeps room on its right so no line runs
-// under it. Send & Archive sits beside the box on the same row.
+// One line fills the 44px box with the text centered. Corners nest from the
+// pane in: the bar's, then the box's and Send & Archive's, then the send
+// button's, each its parent's minus the gap, with a floor; bubbles nest in
+// the pane's padding, with a floor. The send button has a 44px hit area, and the text keeps room
+// on its right so no line runs under it.
 func TestSendIconSitsInsideTheMessageBox(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`.reply { --reply-r: .5rem; --send-inset: .375rem; }`,
+		`.reply { --reply-r: .5rem; --send-inset: .375rem; --send-r: max(.25rem, calc(var(--reply-r) - var(--send-inset))); }`,
+		`[data-skin="air"] .reply { --bar-inset: .5rem; --bar-r: calc(var(--pane-radius) - 1px); --reply-r: max(.375rem, calc(var(--bar-r) - var(--bar-inset))); }`,
+		`  [data-skin="air"] .reply { padding: var(--bar-inset); border-radius: var(--bar-r); }`,
+		`@supports (corner-shape: squircle) { :is(.topbar, .nav, .list, .detail, .reply, .reply-text, .send-btn, .reply-archive, .msg, .post-bubble) { corner-shape: squircle; } }`,
+		`  --bubble-r: max(.875rem, calc(var(--pane-radius) - 1rem)); --bubble-tail: calc(var(--bubble-r) / 4);`,
 		`.reply-field { position: relative; }`,
 		`.reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }`,
-		`:root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: calc(var(--reply-r) - var(--send-inset));`,
+		`:root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: var(--send-r);`,
 		`.send-btn::after { content: ""; position: absolute; inset: -.375rem; }`,
 		`.reply-row { display: flex; gap: .5rem; align-items: flex-end; }`,
 		`:root .reply-row > button.reply-archive { flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 1.1rem; color: var(--text); border: 1px solid var(--border); border-radius: var(--reply-r); background: var(--bg); box-shadow: none; }`,
