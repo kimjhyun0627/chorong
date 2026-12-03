@@ -3,6 +3,8 @@ package web
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -437,8 +439,8 @@ func TestAirPhoneTabBarAndRowsHaveNoBlocksOrGaps(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
 		`[data-skin="air"] .nav a[aria-current="page"] { color: var(--text); }`,
-		"@media (min-width: 840px) {\n  [data-skin=\"air\"] .nav a[aria-current=\"page\"] { background: var(--surface);",
-		`@media (max-width: 839px) { [data-skin="air"] .row .cls-D { display: none; } }`,
+		"@media (min-width: 640px) {\n  [data-skin=\"air\"] .nav a[aria-current=\"page\"] { background: var(--surface);",
+		`@media (max-width: 639px) { [data-skin="air"] .row .cls-D { display: none; } }`,
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("styles.css is missing %q", want)
@@ -511,5 +513,39 @@ func TestAirBubblesAreFlat(t *testing.T) {
 	}
 	if strings.Contains(css, "linear-gradient(160deg, var(--primary-top), var(--accent))") {
 		t.Error("my bubble still has a gradient")
+	}
+}
+
+// The stylesheet's width breakpoints are the tiers layout_model.js hands to
+// the JS, so a breakpoint added on one side alone fails here.
+func TestMediaQueriesUseTheLayoutTiers(t *testing.T) {
+	model := do(tokenHandler(t), req{method: "GET", path: "/static/layout_model.js"}).Body.String()
+	m := regexp.MustCompile(`TIERS = \[\[(\d+), 'single'\], \[(\d+), 'split'\], \[(\d+), 'full'\]\]`).FindStringSubmatch(model)
+	if m == nil {
+		t.Fatal("layout_model.js has no TIERS = [[n, 'single'], [n, 'split'], [n, 'full']]")
+	}
+	tiers := map[int]bool{}
+	for _, v := range m[1:] {
+		n, _ := strconv.Atoi(v)
+		tiers[n] = true
+	}
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, q := range regexp.MustCompile(`\((min|max)-width: (\d+)px\)`).FindAllStringSubmatch(css, -1) {
+		n, _ := strconv.Atoi(q[2])
+		if q[1] == "max" {
+			n++
+		}
+		if !tiers[n] {
+			t.Errorf("styles.css uses %s, which is not a layout tier %v", q[0], m[1:])
+		}
+	}
+	for _, want := range []string{
+		`@media (min-width: 640px) and (max-width: 899px) {`,
+		`.app:not([data-rail-open]) .nav .nav-label`,
+		`@media (min-width: 1100px) {`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
 	}
 }
