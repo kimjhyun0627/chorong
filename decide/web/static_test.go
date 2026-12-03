@@ -961,6 +961,8 @@ func TestSendIconSitsInsideTheMessageBox(t *testing.T) {
 		`.reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }`,
 		`:root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: var(--send-r);`,
 		`.send-btn::after { content: ""; position: absolute; inset: -.375rem; }`,
+		`.reply-field:has(> .attach-btn) > .reply-text { padding-left: 3rem; }`,
+		`:root .reply .reply-field > button.attach-btn { position: absolute; left: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem;`,
 		`.reply-row { display: flex; gap: .5rem; align-items: flex-end; }`,
 		`:root .reply-row > button.reply-archive { flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 1.1rem; color: var(--text); border: 1px solid var(--border); border-radius: var(--reply-r); background: var(--bg); box-shadow: none; }`,
 	} {

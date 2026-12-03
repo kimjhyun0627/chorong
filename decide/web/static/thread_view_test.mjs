@@ -411,6 +411,9 @@ test('images also come by drag and drop and by the attach button; other files ar
     assert.equal(t.thumbs().length, 1, 'only the image is taken');
     const [attach] = find(t.form, (n) => label(n) === 'Attach image');
     assert.ok(attach, 'an icon button to pick a photo');
+    const [field] = find(t.form, (n) => (n.attrs.class ?? '').split(' ').includes('reply-field'));
+    assert.deepEqual(field.children.map((n) => n.tagName), ['BUTTON', 'TEXTAREA', 'BUTTON'], 'attach, text, send: inside the box');
+    assert.equal(field.children[0], attach, 'the attach button sits on the left of the box');
     const [input] = find(t.form, (n) => n.tagName === 'INPUT' && n.attrs.type === 'file');
     assert.equal(input.attrs.accept, 'image/png,image/jpeg,image/webp');
     input.files = [png('photo.png')];

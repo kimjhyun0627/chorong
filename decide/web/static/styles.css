@@ -341,6 +341,10 @@ button.option .rec { font-size: .7rem; font-weight: 700; border: 1px solid curre
 .reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }
 :root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: var(--send-r); display: grid; place-items: center; font-size: 1.1rem; color: var(--bg); background: color-mix(in srgb, var(--text) 88%, var(--bg)); box-shadow: none; }
 .send-btn::after { content: ""; position: absolute; inset: -.375rem; }
+/* On a touch screen the attach button mirrors Send on the box's left. */
+.reply-field:has(> .attach-btn) > .reply-text { padding-left: 3rem; }
+:root .reply .reply-field > button.attach-btn { position: absolute; left: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: var(--send-r); display: grid; place-items: center; font-size: 1.1rem; color: var(--muted); background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.attach-btn::after { content: ""; position: absolute; inset: -.375rem; }
 .send-btn .icon { transform: translate(-.0625rem, .0625rem); }
 :root .reply .reply-field > button.send-btn:disabled { cursor: default; background: color-mix(in srgb, var(--text) 18%, var(--bg)); }
 .feed-compose .error { margin: 0; color: var(--danger); font-size: .85rem; }
@@ -353,17 +357,17 @@ button.option .rec { font-size: .7rem; font-weight: 700; border: 1px solid curre
 .pending-chip .x { min-width: 44px; padding: 0; }
 /* Images to send: thumbnails above the text, each with its own ×; a
    failed upload is marked and not sent. The attach button, an icon only,
-   is made on touch screens alone, first in the action row. */
+   is made on touch screens alone. */
 .attach-tray { display: flex; flex-wrap: wrap; gap: .5rem; }
-.attach-thumb { position: relative; margin: 0; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+.attach-thumb { position: relative; margin: 0; width: 4rem; height: 4rem; border-radius: .5rem; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
 .attach-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .attach-thumb.uploading img { opacity: .45; }
 .attach-thumb.error { border-color: var(--danger); }
 .attach-thumb.error img { opacity: .3; }
-.attach-thumb.error::after { content: "!"; position: absolute; left: 4px; bottom: 2px; font-weight: 700; color: var(--danger); }
-:root .attach-thumb .attach-x { position: absolute; top: 2px; right: 2px; width: 22px; height: 22px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%;
+.attach-thumb.error::after { content: "!"; position: absolute; left: .25rem; bottom: .125rem; font-weight: 700; color: var(--danger); }
+:root .attach-thumb .attach-x { position: absolute; top: .125rem; right: .125rem; width: 1.375rem; height: 1.375rem; min-width: 0; min-height: 0; padding: 0; border-radius: 50%;
   display: grid; place-items: center; font-size: .8rem; background: rgb(0 0 0 / .6); color: #fff; border: 0; }
-.attach-btn { font-size: 1.15rem; min-width: 44px; padding: 0; display: inline-grid; place-items: center; }
+.attach-btn { font-size: 1.15rem; min-width: 2.75rem; padding: 0; display: inline-grid; place-items: center; }
 .draft-banner { border: 1px solid var(--danger); border-radius: .5rem; padding: .5rem .75rem; background: var(--warn-bg); }
 .draft-banner p { margin: 0 0 .5rem; }
 .conflict-text { max-height: 8rem; overflow: auto; }
