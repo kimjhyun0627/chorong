@@ -880,3 +880,6 @@ dialog.sheet label.flag-reason { display: grid; grid-template-columns: 1em minma
   :root button:is(.row-more, .side-more, .menu-btn) { position: relative; }
   :root button:is(.row-more, .side-more, .menu-btn)::after { content: ""; position: absolute; inset: -.375rem; }
 }
+/* On touch a message's or feed post's ⋮ is always shown, so it drops the
+   button circle and stays a bare icon, like the hover reveal on desktop. */
+@media (hover: none) { :root :is(.msg-actions, .post-menu) > button.row-more { border-color: transparent; background: transparent; box-shadow: none; } }

@@ -911,6 +911,20 @@ func TestConnectionStateShowsAsADot(t *testing.T) {
 
 // A feed post's ⋮ sits in the bubble's top-right corner, and the bubble
 // keeps room on its right so its first line never runs under the button.
+// On touch a message's or feed post's ⋮ is a bare icon, with no circle,
+// keeping its 44px hit area.
+func TestTouchBubbleMenuIsABareIcon(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, want := range []string{
+		`@media (hover: none) { :root :is(.msg-actions, .post-menu) > button.row-more { border-color: transparent; background: transparent; box-shadow: none; } }`,
+		`  :root button:is(.row-more, .side-more, .menu-btn)::after { content: ""; position: absolute; inset: -.375rem; }`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
+
 func TestFeedPostMenuSitsInTheBubbleCorner(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
