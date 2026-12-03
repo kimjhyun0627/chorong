@@ -199,8 +199,9 @@ type Item struct {
 	// ReadAt is when the item was last marked read. A mark before
 	// AnsweredAt has not seen this answer.
 	ReadAt *time.Time `json:"readAt,omitempty"`
-	// ArchivedAt is when the quiet archive hid the item from the inbox. A
-	// later message shows it again. It changes nothing an agent reads.
+	// ArchivedAt is when the quiet archive or Archive hid the item from
+	// the inbox. A later message shows it again. It changes nothing an
+	// agent reads.
 	ArchivedAt *time.Time `json:"archivedAt,omitempty"`
 	// FlaggedAt and GoodAt are when I last flagged or thumbs-upped the
 	// item or one of its messages. The events log keeps every one.
@@ -850,7 +851,9 @@ func (l *Ledger) Archive(id string, seen time.Time) (Item, error) {
 		if err != nil {
 			return err
 		}
+		now := l.clock().UTC()
 		if it.State == StateDone {
+			it.ArchivedAt = &now
 			updated = *it
 			return nil
 		}
@@ -862,7 +865,7 @@ func (l *Ledger) Archive(id string, seen time.Time) (Item, error) {
 				return ErrNewerMessage
 			}
 		}
-		now := l.clock().UTC()
+		it.ArchivedAt = &now
 		if it.State != StateDoneUnread {
 			it.DoneAt = now
 			it.Outcome = "archived"
