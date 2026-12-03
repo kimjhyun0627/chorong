@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyState, applyResync, applyDelta, parseRoute, freshness, busDown, streamStale, STREAM_STALE_MS } from './store.js';
+import { createStore, emptyState, applyResync, applyDelta, parseRoute, freshness, busDown, streamStale, STREAM_STALE_MS } from './store.js';
 
 const item = (id, o = {}) => ({ id, question: id, state: 'open', unread: true, createdAt: '2026-01-01T00:00:00Z', ...o });
 
@@ -55,6 +55,8 @@ test('freshness', () => {
   assert.equal(freshness('connected', 1), 'connected');
   assert.equal(freshness('reconnecting', 1), 'reconnecting');
   assert.equal(freshness('offline', null), 'offline');
+  assert.equal(freshness('connecting', null), 'connecting');
+  assert.equal(freshness('connecting', 1), 'connecting', 'a cached copy is not offline before the first try');
   const t = new Date(2026, 0, 1, 9, 5).getTime();
   assert.equal(freshness('offline', t), 'offline · copy from 09:05');
 });
@@ -87,4 +89,10 @@ test('storedSize keeps one of the Size choices and drops anything else', async (
   assert.deepEqual(SIZES, ['80%', '90%', '100%', '110%', '120%']);
   for (const v of SIZES) assert.equal(storedSize(v), v);
   for (const v of [null, '', '75%', '100', 'big']) assert.equal(storedSize(v), null);
+});
+
+test('a new store is connecting, not offline, until its first stream event', () => {
+  let seen = '';
+  createStore().subscribe((_, conn) => { seen = conn; });
+  assert.equal(seen, 'connecting');
 });

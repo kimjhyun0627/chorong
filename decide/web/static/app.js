@@ -90,7 +90,7 @@ function applyKeyHints(on) {
 applyKeyHints(getKeyHints());
 for (const n of document.querySelectorAll('[data-icon]')) n.replaceChildren(icon(n.dataset.icon));
 
-let connState = 'offline';
+let connState = 'connecting';
 const store = createStore();
 let started = false;
 let route = parseRoute(location.hash);
