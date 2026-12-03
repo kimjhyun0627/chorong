@@ -770,6 +770,25 @@ func TestAirRowsShowTheDecisionBadge(t *testing.T) {
 // the back arrow, so going back never needs a scroll to the thread head. On
 // a phone the tab bar steps aside while a thread is open and the reply box
 // sits at the bottom.
+func TestChannelMessageBoxIsWired(t *testing.T) {
+	h := tokenHandler(t)
+	for path, wants := range map[string][]string{
+		"/static/app.js": {
+			"else if (inboxView.isComposerTarget(target)) inboxView.sendComposer();",
+			"onMessage: (name) => { inboxView.setAgent(name); inboxView.focusComposer(); location.hash = '#/inbox'; render(); },",
+		},
+		"/static/sections_view.js": {"{ label: 'Message…', run: () => onMessage?.(c.name) }"},
+		"/static/styles.css":       {".feed-compose { position: sticky; bottom: 0;"},
+	} {
+		body := do(h, req{method: "GET", path: path}).Body.String()
+		for _, want := range wants {
+			if !strings.Contains(body, want) {
+				t.Errorf("%s is missing %q", path, want)
+			}
+		}
+	}
+}
+
 func TestThreadTopBarNamesTheThreadAndKeepsBackInReach(t *testing.T) {
 	h := tokenHandler(t)
 	page := do(h, req{method: "GET", path: "/"}).Body.String()
