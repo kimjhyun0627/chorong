@@ -216,3 +216,14 @@ test('inboxView combines folder, grouping, filters and counts', () => {
   const a = inboxView(items, { folder: 'answered', classes: [], query: 'D-002', agent: '' }, now);
   assert.deepEqual(ids(a.rows), ['D-002']);
 });
+
+test('a quiet-archived thread leaves the inbox for Done until its next message', () => {
+  const t = (m) => new Date(Date.UTC(2026, 11, 2, 12, m)).toISOString();
+  const hidden = { id: 'D-001', state: 'open', createdAt: t(0), lastMessageAt: t(0), archivedAt: t(20) };
+  const back = { id: 'D-002', state: 'open', createdAt: t(0), lastMessageAt: t(30), archivedAt: t(20) };
+  const answered = { id: 'D-003', state: 'answered', createdAt: t(0), lastMessageAt: t(0), archivedAt: t(20) };
+  const items = [hidden, back, answered];
+  assert.deepEqual(selectFolder(items, 'inbox').map((it) => it.id), ['D-002']);
+  assert.deepEqual(selectFolder(items, 'done').map((it) => it.id), ['D-001']);
+  assert.deepEqual(selectFolder(items, 'answered').map((it) => it.id), ['D-003']);
+});
