@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyState, applyResync, applyDelta, parseRoute, freshness, busDown } from './store.js';
+import { emptyState, applyResync, applyDelta, parseRoute, freshness, busDown, streamStale, STREAM_STALE_MS } from './store.js';
 
 const item = (id, o = {}) => ({ id, question: id, state: 'open', unread: true, createdAt: '2026-01-01T00:00:00Z', ...o });
 

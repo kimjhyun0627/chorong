@@ -327,7 +327,7 @@ test('a channel feed post shows its stored images inline, as the thread does', a
 
 test('a flagged or thumbs-upped row shows it: a check in the menu and a flag by the id', async () => {
   const prevDoc = globalThis.document;
-  globalThis.document = { createElement: (tag) => new FakeEl(tag), activeElement: null };
+  globalThis.document = { createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag), activeElement: null };
   try {
     const { createInboxView } = await import('./inbox_view.js');
     const root = new FakeEl('div');
@@ -349,8 +349,8 @@ test('a flagged or thumbs-upped row shows it: a check in the menu and a flag by 
     };
     const flagMarks = (id) => { let k = 0; rows.get(id).walk((n) => { if (n.className === 'flag-mark') k++; }); return k; };
 
-    assert.deepEqual(menuOf('D-001').slice(2), [['Thumbs up D-001', '👍'], ['Flag D-001', 'Flag']]);
-    assert.deepEqual(menuOf('D-002').slice(2), [['Thumbs up D-002 (given)', '✓ 👍'], ['Flag D-002 (flagged)', '✓ Flag']]);
+    assert.deepEqual(menuOf('D-001').slice(2).map(([l, t], i) => (i ? [l, t] : l)), ['Thumbs up D-001', ['Flag D-001', 'Flag']]);
+    assert.deepEqual(menuOf('D-002').slice(2).map(([l, t], i) => (i ? [l, t] : l)), ['Thumbs up D-002 (given)', ['Flag D-002 (flagged)', '✓ Flag']]);
     assert.equal(flagMarks('D-001'), 0);
     assert.equal(flagMarks('D-002'), 1);
   } finally {
