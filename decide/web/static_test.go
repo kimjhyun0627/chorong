@@ -645,3 +645,15 @@ func TestSplitTierListResizes(t *testing.T) {
 		}
 	}
 }
+
+// A page that loaded its modules from an older service worker's cache runs
+// that old code until it reloads, which can show threads the current build
+// hides. When a newer worker takes over an already controlled page, the
+// page reloads once onto the new build.
+func TestPageReloadsWhenANewServiceWorkerTakesOver(t *testing.T) {
+	app := do(tokenHandler(t), req{method: "GET", path: "/static/app.js"}).Body.String()
+	want := `  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker && !reloading) { reloading = true; location.reload(); } });`
+	if !strings.Contains(app, want) {
+		t.Errorf("app.js is missing %q", want)
+	}
+}

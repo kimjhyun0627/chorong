@@ -378,6 +378,12 @@ setInterval(() => { if (document.visibilityState === 'visible') presence(); }, 3
 document.addEventListener('visibilitychange', presence);
 
 if ('serviceWorker' in navigator) {
+  // A page first served by an older worker keeps running that build's code;
+  // reload once when a newer worker takes over. The first install has no
+  // previous worker, so it doesn't reload.
+  const hadWorker = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker && !reloading) { reloading = true; location.reload(); } });
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
 }
 boot();
