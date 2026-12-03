@@ -512,3 +512,19 @@ test('answerLine shows an option answer once: the key, its label, and only text 
   assert.deepEqual(answerLine({ optionKey: 'b', optionLabel: 'Hold', text: 'b: Hold\nuntil Friday' }), { key: 'b', label: 'Hold', rest: 'until Friday' });
   assert.deepEqual(answerLine({ optionKey: 'b', optionLabel: 'Hold', text: 'something else' }), { key: 'b', label: 'Hold', rest: 'something else' });
 });
+
+test('closedReplyHint: warn before a reply no agent will see on a closed thread', async () => {
+  const { closedReplyHint } = await import('./thread_model.js');
+  const it = (o) => ({ id: 'D-1', owner: 'ruff', state: 'done', ...o });
+  const warn = { text: 'This thread is closed. ruff may not see a reply.', confirm: true };
+  assert.deepEqual(closedReplyHint(it({})), warn, 'pull mode: no pane to deliver to');
+  assert.deepEqual(closedReplyHint(it({ state: 'done-unread' })), warn);
+  assert.deepEqual(closedReplyHint(it({ notifyPane: 'agentbus:ruff', notifyClosed: true })), warn, 'a closed pane is no pane');
+  assert.equal(closedReplyHint(it({ notifyPane: 'agentbus:ruff' })), null, 'the reply is delivered to the live agent');
+  assert.equal(closedReplyHint(it({ notifyPane: '%12' })), null);
+  assert.equal(closedReplyHint(it({ worker: 'ada', workerNotifyPane: 'agentbus:ada' })), null, 'the worker hears it');
+  assert.equal(closedReplyHint(it({ state: 'open' })), null, 'not closed');
+  assert.equal(closedReplyHint(it({ state: 'answered' })), null);
+  assert.deepEqual(closedReplyHint(it({ state: 'withdrawn', notifyPane: 'agentbus:ruff' })),
+    { text: 'This thread was withdrawn. decide does not accept a reply here.', confirm: false });
+});
