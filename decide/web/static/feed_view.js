@@ -54,6 +54,7 @@ export function renderFeed(posts, { onAnswer, menu = () => [], current = '' }) {
       el('a', { class: 'mono id', href: openHref(it.id), text: it.id }),
       el('time', { text: hhmm(it.createdAt) }),
       ...(hasUnread(it) ? [el('span', { class: 'dot', role: 'img', 'aria-label': 'unread' })] : []),
+      ...(p.archived ? [el('span', { class: 'pill archived', text: p.archived })] : []),
       el('span', { class: 'post-menu' }, ...menu(it)));
     const rich = it.ui ? renderUI(it.ui, { attachments: it.attachments }) : null;
     const bubble = el('div', { class: 'post-bubble' }, rich || renderText(it.question ?? ''));

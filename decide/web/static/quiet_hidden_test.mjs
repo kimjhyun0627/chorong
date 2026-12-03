@@ -27,3 +27,17 @@ test('a quiet-hidden note stays out of the inbox, the feed and the counts throug
   assert.equal(unreadCount(selectFolder(s.items, 'inbox', now)), 0);
   assert.deepEqual(channelList(s.items, now).filter((c) => c.name === 'ip').map((c) => [c.needs, c.fyi]), [[0, 0]]);
 });
+
+test('archivedLabel marks a thread that sits in Done and not in the inbox', async () => {
+  const { archivedLabel } = await import('./inbox_model.js');
+  const A = 'Archived · in Done';
+  assert.equal(archivedLabel(note(true)), A, 'quiet-hidden');
+  assert.equal(archivedLabel(note(true), true), A, 'quiet-hidden while the inbox keeps settled threads');
+  assert.equal(archivedLabel(note(false)), '', 'still in the inbox');
+  const done = { ...note(false), state: 'done' };
+  assert.equal(archivedLabel(done), A, 'done leaves the inbox when it keeps nothing settled');
+  assert.equal(archivedLabel(done, true), '', 'done stays in an inbox that keeps settled threads');
+  assert.equal(archivedLabel({ ...note(true), state: 'withdrawn' }), '', 'withdrawn is not in Done');
+  const replied = { ...note(true), messages: [...note(true).messages, { author: 'agent', text: 'more', time: '2026-12-03T02:20:00Z' }] };
+  assert.equal(archivedLabel(replied), '', 'a message after the archive brings it back');
+});
