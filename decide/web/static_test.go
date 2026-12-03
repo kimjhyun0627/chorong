@@ -630,3 +630,18 @@ func TestPhoneA2UITableCellsWrap(t *testing.T) {
 		t.Errorf("styles.css is missing %q", want)
 	}
 }
+
+// The 900-1099 tier resizes the list against the thread too, from its own
+// saved width, clamped so the list keeps 16rem and the thread keeps 20rem
+// (plus Air's gaps) whatever the window width; the rail stays fixed.
+func TestSplitTierListResizes(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, want := range []string{
+		`  .app { grid-template-columns: 4rem clamp(16rem, var(--split-list-w, 22rem), calc(100% - 4rem - 22rem)) minmax(0, 1fr); }`,
+		`  .pane-handle[data-pane="list"] { display: block; grid-area: list; }`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
