@@ -1,7 +1,7 @@
 // App shell: auth gate, theme, router, and rendering. DOM is built with
 // textContent only; item text is never interpreted as HTML.
 import * as api from './api.js';
-import { createStore, parseRoute, freshness, busDown, SKINS, storedSkin } from './store.js';
+import { createStore, parseRoute, freshness, busDown, SKINS, storedSkin, SIZES, storedSize } from './store.js';
 import { el, syncThemeColor } from './dom.js';
 import { icon } from './icons.js';
 import { createInboxView } from './inbox_view.js';
@@ -63,6 +63,15 @@ function applySkin(s) {
   syncThemeColor();
 }
 applySkin(getSkin());
+function getSize() {
+  try { return storedSize(localStorage.getItem('size')) ?? '100%'; } catch { return '100%'; }
+}
+function setSize(v) {
+  try { localStorage.setItem('size', v); } catch { /* private mode */ }
+  applySize(v);
+}
+const applySize = (v) => { document.documentElement.style.fontSize = v === '100%' ? '' : v; };
+applySize(getSize());
 // Shortcut hints: shown unless turned off, per browser. The shortcuts work
 // either way.
 const KEY_HINTS_DEFAULT = false;
@@ -189,7 +198,7 @@ const contactsView = createContactsView({
 });
 const asksView = createAsksView({ root: $('main'), toast });
 const settingsView = createSettingsView({
-  root: $('main'), toast, themes: THEMES, getTheme, setTheme, skins: SKINS, getSkin, setSkin, getKeyHints, setKeyHints,
+  root: $('main'), toast, themes: THEMES, getTheme, setTheme, skins: SKINS, getSkin, setSkin, sizes: SIZES, getSize, setSize, getKeyHints, setKeyHints,
   connection: () => connState,
   onQuietArchive: (m) => store.patch({ quietArchiveMinutes: m }),
   signOut: async () => { try { await api.logout(); } catch { /* ignore */ } showLogin(); },

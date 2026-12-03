@@ -32,7 +32,7 @@ export function checkRow(id, label, get, set) {
   return el('label', { class: 'check-row', for: id }, box, ' ' + label);
 }
 
-export function createSettingsView({ root, toast, themes, getTheme, setTheme, skins = [], getSkin, setSkin, getKeyHints, setKeyHints, connection, signOut, onQuietArchive }) {
+export function createSettingsView({ root, toast, themes, getTheme, setTheme, skins = [], getSkin, setSkin, sizes = [], getSize, setSize, getKeyHints, setKeyHints, connection, signOut, onQuietArchive }) {
   let active = false;
   let authRequired = false;
   const push = { support: null, reg: null, sub: null, view: null, hubOn: true, form: formFromSub(null), msg: '', busy: false, loaded: false };
@@ -194,6 +194,7 @@ export function createSettingsView({ root, toast, themes, getTheme, setTheme, sk
     };
     const seg = segment('Theme', themes, getTheme, setTheme);
     const style = skins.length ? segment('Style', skins, getSkin, setSkin) : [];
+    const size = sizes.length ? segment('Size', sizes, getSize, setSize) : [];
     pushBox = el('section', { 'aria-label': 'Notifications' });
     connNode = el('p', { role: 'status' });
     const session = el('section', { 'aria-label': 'Session' }, el('h3', { text: 'Session' }), connNode);
@@ -201,7 +202,7 @@ export function createSettingsView({ root, toast, themes, getTheme, setTheme, sk
     const inbox = el('section', { 'aria-label': 'Inbox' }, el('h3', { text: 'Inbox' }),
       quietArchiveBox());
     const hints = checkRow('key-hints', 'Show shortcut hints', getKeyHints, setKeyHints);
-    root.replaceChildren(el('h2', { text: 'Settings' }), el('h3', { text: 'Appearance' }), ...seg, ...style, hints, inbox, pushBox, session);
+    root.replaceChildren(el('h2', { text: 'Settings' }), el('h3', { text: 'Appearance' }), ...seg, ...style, ...size, hints, inbox, pushBox, session);
     drawPush();
   }
 

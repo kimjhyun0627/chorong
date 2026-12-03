@@ -251,8 +251,8 @@ func TestReplyBoxSitsOnThePaneBottom(t *testing.T) {
 		"  .detail:has(.reply) { padding-bottom: 0; }",
 		".reply { position: sticky; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px)); margin: 0 -1rem; padding: .5rem 1rem;",
 		"  .reply { bottom: 0; padding-bottom: 1rem; }",
-		`  [data-skin="air"] .reply { border-radius: 0 0 calc(var(--pane-radius, 22px) - 1px) calc(var(--pane-radius, 22px) - 1px); }`,
-		".reply-text:focus-visible { outline: none; border-color: color-mix(in srgb, var(--text) 35%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent); }",
+		`  [data-skin="air"] .reply { border-radius: 0 0 calc(var(--pane-radius, 1.375rem) - 1px) calc(var(--pane-radius, 1.375rem) - 1px); }`,
+		".reply-text:focus-visible { outline: none; border-color: color-mix(in srgb, var(--text) 35%, transparent); box-shadow: 0 0 0 .1875rem color-mix(in srgb, var(--accent) 14%, transparent); }",
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("styles.css is missing %q", want)
@@ -279,7 +279,7 @@ func TestAirSkinDesign(t *testing.T) {
 		// minus the inset between them.
 		`  --window-radius: 26px; --frame-inset: 10px;`,
 		`  --pane-radius: calc(var(--window-radius) - var(--frame-inset));`,
-		`  --card-radius: max(8px, calc(var(--pane-radius) - .5rem));`,
+		`  --card-radius: max(.5rem, calc(var(--pane-radius) - .5rem));`,
 		`  [data-skin="air"] .app { gap: 1rem; padding: max(var(--frame-inset), env(safe-area-inset-top, 0px))`,
 		`[data-skin="air"] .row-wrap { border-bottom: 0; }`,
 		`[data-skin="air"] .row-wrap .row { flex-direction: row; align-items: center; }`,
@@ -381,7 +381,7 @@ func TestSheetsAreCenteredDialogsOnDesktop(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
 		`dialog.sheet { max-height: calc(100dvh - 1rem - env(safe-area-inset-top, 0px)); overflow-y: auto; }`,
-		`  dialog.sheet:not(.side) { margin: auto; border-radius: 14px; width: min(28rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);`,
+		`  dialog.sheet:not(.side) { margin: auto; border-radius: .875rem; width: min(28rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem);`,
 		`  .sheet-stack.sheet-compact { flex-direction: row; justify-content: flex-end; margin: 1rem 0 0; }`,
 		`  .sheet-stack.sheet-compact .sheet-cancel { order: -1;`,
 		`dialog.sheet :focus-visible { outline: none;`,
@@ -409,8 +409,8 @@ func TestSidebarDragMarksDoNotMoveTheLayout(t *testing.T) {
 func TestTabsAreASegmentedControl(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`.ui-tablist { display: inline-flex; gap: 2px; max-width: 100%; overflow-x: auto; padding: 2px; border-radius: 9px; background: var(--seg-track); }`,
-		`.ui-tablist .ui-tab { min-height: 28px; padding: 0 .75rem; border: 0; border-radius: 7px; background: transparent; box-shadow: none;`,
+		`.ui-tablist { display: inline-flex; gap: 2px; max-width: 100%; overflow-x: auto; padding: 2px; border-radius: .5625rem; background: var(--seg-track); }`,
+		`.ui-tablist .ui-tab { min-height: 28px; padding: 0 .75rem; border: 0; border-radius: .4375rem; background: transparent; box-shadow: none;`,
 		`.ui-tablist .ui-tab[aria-selected="true"] { background: var(--seg-on); color: var(--text); font-weight: 600;`,
 		`.ui-check input, .ui-option input { width: 1em; height: 1em; min-height: 0; margin: 0; accent-color: var(--accent); }`,
 	} {
@@ -426,8 +426,8 @@ func TestTabsAreASegmentedControl(t *testing.T) {
 func TestMoreButtonsAreSmallCircles(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`:root button:is(.row-more, .side-more, .menu-btn) { flex: none; width: 24px; height: 24px; min-width: 0; min-height: 0; padding: 0; border-radius: 50%;`,
-		`@media (pointer: coarse) { :root button:is(.row-more, .side-more, .menu-btn) { width: 32px; height: 32px; } }`,
+		`:root button:is(.row-more, .side-more, .menu-btn) { flex: none; width: 1.5rem; height: 1.5rem; min-width: 0; min-height: 0; padding: 0; border-radius: 50%;`,
+		`@media (pointer: coarse) { :root button:is(.row-more, .side-more, .menu-btn) { width: 2rem; height: 2rem; } }`,
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("styles.css is missing %q", want)
@@ -474,7 +474,7 @@ func TestChromeIsReadyForAnIOSHomeScreenApp(t *testing.T) {
 func TestMenusAreGroupedScrollableAndQuietlyFocused(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`.row-menu { position: fixed; inset: auto; margin: 0; padding: .3rem; min-width: 10rem; max-height: calc(100dvh - 16px); overflow-y: auto;`,
+		`.row-menu { position: fixed; inset: auto; margin: 0; padding: .3rem; min-width: 10rem; max-height: calc(100dvh - 1rem); overflow-y: auto;`,
 		`.menu-sep { margin: .2rem .4rem; border: 0; border-top: 1px solid var(--border); }`,
 		`.row-menu .act:focus-visible { outline: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }`,
 		`.thread-menu { margin-left: auto; }`,
@@ -502,8 +502,8 @@ func TestAirHeaderPillsSkipMenuItems(t *testing.T) {
 func TestAirBubblesAreFlat(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`border-radius: 4px 16px 16px 16px; background: var(--surface); box-shadow: none;`,
-		`align-self: flex-end; max-width: 70%; border: 0; border-radius: 14px; color: var(--text); background: var(--mine-tint); box-shadow: none;`,
+		`border-radius: .25rem 1rem 1rem 1rem; background: var(--surface); box-shadow: none;`,
+		`align-self: flex-end; max-width: 70%; border: 0; border-radius: .875rem; color: var(--text); background: var(--mine-tint); box-shadow: none;`,
 		`[data-skin="air"] .msg.mine:not(.pending-answer) .msg-head { position: absolute; top: 100%; right: .25rem;`,
 		`[data-skin="air"] .msg.mine:not(.pending-answer) .msg-head .who { display: none; }`,
 		`:root[data-skin="air"] { --mine-tint: color-mix(in srgb, var(--text) 7%, transparent); --mine-solid: color-mix(in srgb, var(--text) 88%, var(--bg)); }`,
@@ -594,7 +594,7 @@ func TestPhoneTierDrawerInputsTargetsAndKeyboard(t *testing.T) {
 		`.app[data-rail-open] .nav { top: 0; right: auto; width: min(85vw, 20rem);`,
 		`.app[data-rail-open] .channels { display: block;`,
 		`@media (pointer: coarse) { :root :is(input, textarea, select) { font-size: max(16px, 1em); } }`,
-		`:root button:is(.row-more, .side-more, .menu-btn)::after { content: ""; position: absolute; inset: -6px; }`,
+		`:root button:is(.row-more, .side-more, .menu-btn)::after { content: ""; position: absolute; inset: -.375rem; }`,
 		`.app[data-kb]:not([data-rail-open]) .nav { display: none; }`,
 		`.app[data-kb] .reply { bottom: 0; }`,
 	} {
@@ -676,6 +676,46 @@ func TestRailShowsTheQuietCountWhenThereIsNoBadge(t *testing.T) {
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
+
+// Sizes are in rem so the Size setting (the root font size) scales the whole
+// page. Only these stay in px: media queries (rem there ignores the root),
+// hairlines of 2px or less, zero, the 999px pill radius, the 16px floor that
+// stops iOS zooming into a field, the window corner and frame inset that
+// match the OS window, and minimum touch target sizes.
+func TestStylesUseRemOutsideTheExemptPx(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	exempt := []*regexp.Regexp{
+		regexp.MustCompile(`@media[^{]*`),
+		regexp.MustCompile(`(^|[^0-9.])(\.5|[0-2])px`),
+		regexp.MustCompile(`999px`),
+		regexp.MustCompile(`max\(16px, 1em\)`),
+		regexp.MustCompile(`--window-radius: \d+px|--frame-inset: \d+px`),
+		regexp.MustCompile(`min-(width|height): \d+px`),
+	}
+	for i, line := range strings.Split(css, "\n") {
+		rest := line
+		for _, re := range exempt {
+			rest = re.ReplaceAllString(rest, "")
+		}
+		if m := regexp.MustCompile(`[0-9.]+px`).FindString(rest); m != "" {
+			t.Errorf("styles.css:%d uses %s; use rem (or add a reasoned exemption): %s", i+1, m, strings.TrimSpace(line))
+		}
+	}
+}
+
+// Size sets the root font size per browser, and Settings offers it beside
+// Theme and Style.
+func TestSizeSettingScalesTheRoot(t *testing.T) {
+	h := tokenHandler(t)
+	for path, want := range map[string]string{
+		"/static/app.js":           "const applySize = (v) => { document.documentElement.style.fontSize = v === '100%' ? '' : v; };",
+		"/static/settings_view.js": "const size = sizes.length ? segment('Size', sizes, getSize, setSize) : [];",
+	} {
+		if body := do(h, req{method: "GET", path: path}).Body.String(); !strings.Contains(body, want) {
+			t.Errorf("%s is missing %q", path, want)
 		}
 	}
 }
