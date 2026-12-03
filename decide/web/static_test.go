@@ -468,3 +468,17 @@ func TestChromeIsReadyForAnIOSHomeScreenApp(t *testing.T) {
 		}
 	}
 }
+
+func TestMenusAreGroupedScrollableAndQuietlyFocused(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, want := range []string{
+		`.row-menu { position: fixed; inset: auto; margin: 0; padding: .3rem; min-width: 10rem; max-height: calc(100dvh - 16px); overflow-y: auto;`,
+		`.menu-sep { margin: .2rem .4rem; border: 0; border-top: 1px solid var(--border); }`,
+		`.row-menu .act:focus-visible { outline: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }`,
+		`.thread-menu { margin-left: auto; }`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
