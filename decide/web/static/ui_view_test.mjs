@@ -12,7 +12,7 @@ class FakeEl {
 async function render(ui) {
   const prev = globalThis.document;
   globalThis.document = {
-    createElement: (t) => new FakeEl(t),
+    createElement: (t) => new FakeEl(t), createElementNS: (ns, t) => new FakeEl(t),
     createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }),
   };
   try {
@@ -109,7 +109,7 @@ const inputBody = { components: [
 
 test('renderUI draws inputs as labelled native controls and reads their values back', async () => {
   const prev = globalThis.document;
-  globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
+  globalThis.document = { createElement: (t) => new FakeEl(t), createElementNS: (ns, t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
   try {
     const { renderUI } = await import('./ui_view.js');
     const root = renderUI(inputBody);
@@ -126,7 +126,7 @@ test('renderUI draws inputs as labelled native controls and reads their values b
 
 test('renderUI shows given values and can disable every control', async () => {
   const prev = globalThis.document;
-  globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
+  globalThis.document = { createElement: (t) => new FakeEl(t), createElementNS: (ns, t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
   try {
     const { renderUI } = await import('./ui_view.js');
     const root = renderUI(inputBody, { values: { prs: ['2'], force: true, ghost: 'x', risk: 99 }, disabled: true });
@@ -138,7 +138,7 @@ test('renderUI shows given values and can disable every control', async () => {
 
 test('attachment images render as same-origin <img> links; unknown names and other URLs stay links', async () => {
   const prev = globalThis.document;
-  globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
+  globalThis.document = { createElement: (t) => new FakeEl(t), createElementNS: (ns, t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
   try {
     const { renderUI, attachmentGallery } = await import('./ui_view.js');
     const sha = 'a'.repeat(64);
@@ -166,7 +166,7 @@ test('attachment images render as same-origin <img> links; unknown names and oth
 
 test('Tabs render as a tablist with the first tab shown and the rest hidden', async () => {
   const prev = globalThis.document;
-  globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
+  globalThis.document = { createElement: (t) => new FakeEl(t), createElementNS: (ns, t) => new FakeEl(t), createTextNode: (t) => ({ tagName: '#TEXT', textContent: String(t) }) };
   try {
     const { renderUI } = await import('./ui_view.js');
     const root = renderUI({ components: [

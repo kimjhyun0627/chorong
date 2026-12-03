@@ -63,6 +63,7 @@ test('web inbox renders no archive-all control and removes bulk archive helpers'
   const prevDoc = globalThis.document;
   globalThis.document = {
     createElement: (tag) => new FakeEl(tag),
+    createElementNS: (ns, tag) => new FakeEl(tag),
     activeElement: null,
   };
   try {
@@ -94,7 +95,7 @@ test('web inbox renders no archive-all control and removes bulk archive helpers'
 
 test('each row shows one more-actions button that opens a menu of its actions', async () => {
   const prevDoc = globalThis.document;
-  globalThis.document = { createElement: (tag) => new FakeEl(tag), activeElement: null };
+  globalThis.document = { createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag), activeElement: null };
   try {
     const { createInboxView } = await import('./inbox_view.js');
     const root = new FakeEl('div');
@@ -123,7 +124,7 @@ test('each row shows one more-actions button that opens a menu of its actions', 
 test('a picked channel with nothing in the folder says so by name', async () => {
   const prevDoc = globalThis.document;
   globalThis.document = {
-    createElement: (tag) => new FakeEl(tag),
+    createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag),
     createTextNode: (t) => ({ textContent: String(t), children: [], className: '', tagName: '#TEXT' }),
     activeElement: null,
   };
@@ -146,7 +147,7 @@ test('a picked channel with nothing in the folder says so by name', async () => 
 test('answered-and-reported threads sit in an FYI group, open unless I closed it', async () => {
   const prevDoc = globalThis.document;
   globalThis.document = {
-    createElement: (tag) => new FakeEl(tag),
+    createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag),
     createTextNode: (t) => ({ textContent: String(t), children: [], className: '', tagName: '#TEXT' }),
     activeElement: null,
   };
@@ -186,7 +187,7 @@ test('answered-and-reported threads sit in an FYI group, open unless I closed it
 
 test('group heads carry their count in its own label', async () => {
   const prevDoc = globalThis.document;
-  globalThis.document = { createElement: (tag) => new FakeEl(tag), activeElement: null };
+  globalThis.document = { createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag), activeElement: null };
   try {
     const { createInboxView } = await import('./inbox_view.js');
     const root = new FakeEl('div');
@@ -211,7 +212,7 @@ test('group heads carry their count in its own label', async () => {
 
 test('nextAfter follows the list as shown, also after the row left it', async () => {
   const prevDoc = globalThis.document;
-  globalThis.document = { createElement: (tag) => new FakeEl(tag), activeElement: null };
+  globalThis.document = { createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag), activeElement: null };
   try {
     const { createInboxView } = await import('./inbox_view.js');
     const view = createInboxView({ root: new FakeEl('div'), toast: () => {} });
@@ -233,7 +234,7 @@ test('nextAfter follows the list as shown, also after the row left it', async ()
 
 test('class chips and row badges read as short words, with the full class name for screen readers', async () => {
   const prevDoc = globalThis.document;
-  globalThis.document = { createElement: (tag) => new FakeEl(tag), activeElement: null };
+  globalThis.document = { createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag), activeElement: null };
   try {
     const { createInboxView } = await import('./inbox_view.js');
     const root = new FakeEl('div');

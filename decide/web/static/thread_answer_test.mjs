@@ -65,7 +65,7 @@ async function openThread(item) {
   const saved = Object.fromEntries(keys.map((k) => [k, globalThis[k]]));
   const calls = [];
   globalThis.document = {
-    createElement: (tag) => new FakeEl(tag),
+    createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag),
     createTextNode: (t) => ({ textContent: String(t), children: [], className: '', tagName: '#TEXT' }),
     addEventListener: () => {},
     activeElement: null,

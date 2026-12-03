@@ -229,6 +229,7 @@ test('status view renders all panel kinds, unknown as Text, stale dimming, and b
   const prevDoc = globalThis.document;
   globalThis.document = {
     createElement: (tag) => new FakeEl(tag),
+    createElementNS: (ns, tag) => new FakeEl(tag),
     createElementNS: (_ns, tag) => new FakeEl(tag),
   };
   try {
@@ -460,6 +461,7 @@ test('flag sheet shows optional earlier item field for escalation and good sheet
   const bodyChildren = [];
   globalThis.document = {
     createElement: (tag) => new FakeSheetEl(tag),
+    createElementNS: (ns, tag) => new FakeSheetEl(tag),
     body: { append: (...nodes) => bodyChildren.push(...nodes) },
   };
   try {

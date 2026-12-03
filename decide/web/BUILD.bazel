@@ -51,6 +51,7 @@ go_library(
         "static/layout_view.js",
         "static/lightbox.js",
         "static/manifest.webmanifest",
+        "static/icons.js",
         "static/more_menu.js",
         "static/panel_view.js",
         "static/push_model.js",

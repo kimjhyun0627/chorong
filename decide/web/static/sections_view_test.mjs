@@ -10,7 +10,7 @@ class FakeEl {
 
 async function counts(c) {
   const prev = globalThis.document;
-  globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ textContent: String(t) }) };
+  globalThis.document = { createElement: (t) => new FakeEl(t), createElementNS: (ns, t) => new FakeEl(t), createTextNode: (t) => ({ textContent: String(t) }) };
   try {
     const { channelCounts } = await import('./sections_view.js');
     return channelCounts(c).map((n) => [n.attrs.class, n.textContent, n.attrs['aria-label']]);

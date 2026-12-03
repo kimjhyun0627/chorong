@@ -3,6 +3,7 @@
 import * as api from './api.js';
 import { createStore, parseRoute, freshness, busDown, SKINS, storedSkin } from './store.js';
 import { el, syncThemeColor } from './dom.js';
+import { icon } from './icons.js';
 import { createInboxView } from './inbox_view.js';
 import { createThreadView } from './thread_view.js';
 import { createComposeView } from './compose_view.js';
@@ -90,6 +91,7 @@ function applyKeyHints(on) {
   else document.documentElement.setAttribute('data-key-hints', 'off');
 }
 applyKeyHints(getKeyHints());
+for (const n of document.querySelectorAll('[data-icon]')) n.replaceChildren(icon(n.dataset.icon));
 
 let connState = 'offline';
 const store = createStore();

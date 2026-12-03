@@ -57,6 +57,7 @@ async function renderThread(item) {
   const saved = { document: globalThis.document, window: globalThis.window, raf: globalThis.requestAnimationFrame, location: globalThis.location };
   globalThis.document = {
     createElement: (tag) => new FakeEl(tag),
+    createElementNS: (ns, tag) => new FakeEl(tag),
     createTextNode: (t) => ({ textContent: String(t), children: [], className: '', tagName: '#TEXT' }),
     addEventListener: () => {},
     activeElement: null,
@@ -122,7 +123,7 @@ test('a message with a rich body shows it, and a bad body falls back to the text
 test('the thread follows new messages like a chat, and shows a pill when I have scrolled up', async () => {
   const saved = { document: globalThis.document, window: globalThis.window, raf: globalThis.requestAnimationFrame, location: globalThis.location, gcs: globalThis.getComputedStyle };
   globalThis.document = {
-    createElement: (tag) => new FakeEl(tag),
+    createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag),
     createTextNode: (t) => ({ textContent: String(t), children: [], className: '', tagName: '#TEXT' }),
     addEventListener: () => {}, activeElement: null, visibilityState: 'visible',
   };

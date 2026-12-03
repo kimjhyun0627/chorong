@@ -10,7 +10,7 @@ class FakeEl {
 
 test('the shortcut hints checkbox shows the setting and saves a change', async () => {
   const prev = globalThis.document;
-  globalThis.document = { createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ textContent: String(t) }) };
+  globalThis.document = { createElement: (t) => new FakeEl(t), createElementNS: (ns, t) => new FakeEl(t), createTextNode: (t) => ({ textContent: String(t) }) };
   try {
     const { checkRow } = await import('./settings_view.js');
     let saved = null;
