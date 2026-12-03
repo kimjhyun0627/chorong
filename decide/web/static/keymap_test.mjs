@@ -289,3 +289,15 @@ test('Shift with a named key is left to the browser, Shift with a character is n
   assert.equal(eventToStroke(ev('?', { shiftKey: true })), '?');
   assert.equal(eventToStroke(ev('G', { shiftKey: true })), 'G');
 });
+
+test('typingNow: a focused text field, or a reply or compose box holding text, holds a reload', async () => {
+  const { typingNow } = await import('./keymap.js');
+  const field = (tag, value = '') => ({ tagName: tag, value, closest: (sel) => (sel.includes(tag.toLowerCase()) ? {} : null) });
+  const doc = (active, boxes) => ({ activeElement: active, querySelectorAll: () => boxes });
+  const button = { tagName: 'BUTTON', closest: () => null };
+  assert.equal(typingNow(doc(button, [])), false);
+  assert.equal(typingNow(doc(field('TEXTAREA'), [])), true, 'focused, even empty');
+  assert.equal(typingNow(doc(button, [field('TEXTAREA', '  ')])), false, 'blank text is nothing to lose');
+  assert.equal(typingNow(doc(button, [field('TEXTAREA', 'half a reply')])), true, 'unsent text, not focused');
+  assert.equal(typingNow(doc(null, [])), false);
+});

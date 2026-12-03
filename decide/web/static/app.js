@@ -15,7 +15,7 @@ import { createSectionsView } from './sections_view.js';
 import { createLayout } from './layout_view.js';
 import { openAskCount } from './asks_model.js';
 import { unreadCount, selectFolder } from './inbox_model.js';
-import { createKeymap, isTextField } from './keymap.js';
+import { createKeymap, isTextField, typingNow } from './keymap.js';
 import { toggleHelp, isHelpOpen, closeHelp } from './help_sheet.js';
 
 import { createToast } from './toast.js';
@@ -382,10 +382,17 @@ const SW_CHECK_MS = 5 * 60 * 1000;
 if ('serviceWorker' in navigator) {
   // A page first served by an older worker keeps running that build's code;
   // reload once when a newer worker takes over. The first install has no
-  // previous worker, so it doesn't reload.
+  // previous worker, so it doesn't reload. While I am typing it waits until
+  // the text is sent or cleared and the field left, or the tab is hidden.
   const hadWorker = !!navigator.serviceWorker.controller;
   let reloading = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker && !reloading) { reloading = true; location.reload(); } });
+  const reloadWhenIdle = () => {
+    if (reloading) return;
+    if (typingNow(document) && document.visibilityState === 'visible') { setTimeout(reloadWhenIdle, 2000); return; }
+    reloading = true;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker) reloadWhenIdle(); });
   // A long-lived tab never navigates, so it also asks for a newer worker
   // when it comes back into view and every few minutes while open.
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {

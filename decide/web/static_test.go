@@ -654,7 +654,8 @@ func TestSplitTierListResizes(t *testing.T) {
 func TestPageReloadsWhenANewServiceWorkerTakesOver(t *testing.T) {
 	app := do(tokenHandler(t), req{method: "GET", path: "/static/app.js"}).Body.String()
 	for _, want := range []string{
-		`  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker && !reloading) { reloading = true; location.reload(); } });`,
+		`  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker) reloadWhenIdle(); });`,
+		`    if (typingNow(document) && document.visibilityState === 'visible') { setTimeout(reloadWhenIdle, 2000); return; }`,
 		`    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });`,
 		`    setInterval(check, SW_CHECK_MS);`,
 	} {

@@ -179,6 +179,13 @@ export function isTextField(target) {
     && target.closest('input, textarea, select, [contenteditable]') !== null;
 }
 
+// typingNow says whether reloading the page now could cost something being
+// typed: a text field has focus, or a reply or compose box holds text.
+export function typingNow(doc) {
+  if (isTextField(doc.activeElement)) return true;
+  return [...doc.querySelectorAll('textarea.reply-text')].some((t) => t.value.trim() !== '');
+}
+
 // createKeymap builds a stateful keyboard dispatcher and hint lookup from the
 // server's /api/v1/keymap payload.
 export function createKeymap(data, {
