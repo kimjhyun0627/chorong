@@ -299,3 +299,28 @@ test('a row keeps its class badge in a slot of its own', async () => {
     globalThis.document = prevDoc;
   }
 });
+
+test('a channel feed post shows its stored images inline, as the thread does', async () => {
+  const prevDoc = globalThis.document;
+  globalThis.document = {
+    createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag),
+    createTextNode: (t) => ({ textContent: String(t), children: [], className: '', tagName: '#TEXT' }),
+    activeElement: null,
+  };
+  try {
+    const { createInboxView } = await import('./inbox_view.js');
+    const root = new FakeEl('div');
+    const view = createInboxView({ root, toast: () => {} });
+    const [a, b] = ['a'.repeat(64), 'b'.repeat(64)];
+    const ui = { components: [{ id: 'root', component: 'Image', url: 'attachment:phone.png' }] };
+    const attachments = [{ name: 'phone.png', type: 'image/png', size: 9, sha256: a }, { name: 'extra.png', type: 'image/png', size: 9, sha256: b }];
+    const state = { items: [{ id: 'N-002', class: 'note', question: 'Shot', ui, attachments, owner: 'bob', state: 'open', createdAt: new Date().toISOString() }], drafts: [] };
+    view.render(state, { name: 'inbox', arg: '' });
+    view.setAgent('bob');
+    const srcs = [];
+    root.walk((n) => { if (n.tagName === 'IMG') srcs.push(n.attrs.src); });
+    assert.deepEqual(srcs, [`/api/v1/attachments/${a}`, `/api/v1/attachments/${b}`]);
+  } finally {
+    globalThis.document = prevDoc;
+  }
+});

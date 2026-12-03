@@ -3,7 +3,7 @@
 // is set with textContent or text nodes. Clicking a bubble opens its thread.
 import { el, btn } from './dom.js';
 import { renderText } from './text_view.js';
-import { renderUI } from './ui_view.js';
+import { renderUI, attachmentGallery } from './ui_view.js';
 import { badgeOf, classLabel, effectiveClass, hasUnread } from './inbox_model.js';
 import { hhmm } from './thread_model.js';
 import { initials, hue } from './sections_model.js';
@@ -55,7 +55,10 @@ export function renderFeed(posts, { onAnswer, menu = () => [], current = '' }) {
       el('time', { text: hhmm(it.createdAt) }),
       ...(hasUnread(it) ? [el('span', { class: 'dot', role: 'img', 'aria-label': 'unread' })] : []),
       el('span', { class: 'post-menu' }, ...menu(it)));
-    const bubble = el('div', { class: 'post-bubble' }, (it.ui && renderUI(it.ui)) || renderText(it.question ?? ''));
+    const rich = it.ui ? renderUI(it.ui, { attachments: it.attachments }) : null;
+    const bubble = el('div', { class: 'post-bubble' }, rich || renderText(it.question ?? ''));
+    const gallery = attachmentGallery(it.attachments, rich ? it.ui : null);
+    if (gallery) bubble.append(gallery);
     bubble.addEventListener('click', (e) => {
       if (bubbleClickOpens(e.target, globalThis.getSelection?.()?.toString() ?? '')) location.hash = openHref(it.id);
     });
