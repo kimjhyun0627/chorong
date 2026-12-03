@@ -410,6 +410,7 @@ test('an open channel that is a compose recipient gets a message box at the bott
   globalThis.fetch = async (url, init) => {
     if (url.endsWith('/contacts')) return { ok: true, status: 200, json: async () => ({ contacts: [], targets: [{ name: 'PR Reviewer', pane: 'ccd:PR Reviewer' }] }) };
     if (url.endsWith('/send')) { sent.push(JSON.parse(init.body)); return { ok: sendReply.ok, status: sendReply.status, json: async () => sendReply.body }; }
+    if (url.startsWith('/api/v1/attachments')) return { ok: true, status: 200, json: async () => ({ name: 'shot.png', type: 'image/png', size: 4, sha256: 'a'.repeat(64) }) };
     return { ok: true, status: 200, json: async () => ({}) };
   };
   globalThis.document = { createElement: (tag) => new FakeEl(tag), createElementNS: (ns, tag) => new FakeEl(tag),
@@ -455,6 +456,21 @@ test('an open channel that is a compose recipient gets a message box at the bott
     await view.sendComposer();
     assert.equal(ta.value, 'again', 'a failed send keeps the text');
     assert.match(root.allText(), /relay session is not running/);
+
+    sendReply = { ok: true, status: 200, body: { ok: true } };
+    sent.length = 0;
+    ta.value = '';
+    ta.listeners.input();
+    assert.equal(send.disabled, true);
+    const [input] = find(root, (n) => n.tagName === 'INPUT' && n.attrs.type === 'file');
+    input.files = [new File([new Uint8Array([0x89, 0x50, 0x4e, 0x47])], 'shot.png', { type: 'image/png' })];
+    input.listeners.change();
+    await flush(); await flush();
+    assert.equal(find(root, (n) => (n.attrs?.class ?? '').split(' ').includes('attach-thumb')).length, 1, 'the picked image shows above the box');
+    assert.equal(send.disabled, false, 'an image alone can be sent');
+    await view.sendComposer();
+    assert.deepEqual(sent, [{ to: 'PR Reviewer', bus: false, text: '', attachments: [{ name: 'shot.png', sha256: 'a'.repeat(64) }] }]);
+    assert.equal(find(root, (n) => (n.attrs?.class ?? '').split(' ').includes('attach-thumb')).length, 0, 'the tray clears after a send');
 
     view.setAgent('ada');
     view.render({ ...state, items: [{ id: 'D-2', question: 'q', owner: 'ada', state: 'open', createdAt: now }] }, { name: 'inbox', arg: '' });

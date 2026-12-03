@@ -17,6 +17,7 @@ import { openSnoozeSheet } from './snooze_sheet.js';
 import { openFlagSheet, openGoodSheet } from './flag_sheet.js';
 import { openHandoffSheet, openReturnSheet } from './handoff_sheet.js';
 import { recipientsFrom, channelRecipient, sendBody } from './compose_model.js';
+import { createAttachTray } from './attach_view.js';
 
 const folderOf = (route) => {
   const f = route.name === 'folder' ? route.arg : 'inbox';
@@ -59,17 +60,21 @@ export function createInboxView({ root, toast, hint = () => '' }) {
   search.addEventListener('input', () => { filter.query = search.value; render(); });
 
   // A channel whose name is a compose recipient gets a message box under its
-  // feed; Enter sends a new thread to it through the Compose send path.
+  // feed; Enter sends a new thread to it through the Compose send path, with
+  // any pasted, dropped or (on touch) picked images.
   function createFeedComposer({ onShown }) {
     const ta = el('textarea', { class: 'reply-text', rows: '1', 'aria-label': 'Message' });
     const send = sendButton();
     const error = el('p', { class: 'error', role: 'alert', hidden: true });
-    const form = el('form', { class: 'feed-compose-form', autocomplete: 'off' }, el('div', { class: 'reply-field' }, ta, send));
+    const attach = createAttachTray({ toast, onChange: () => syncSend() });
+    const field = el('div', { class: 'reply-field' }, ...(attach.button ? [attach.button] : []), ta, send);
+    const form = el('form', { class: 'feed-compose-form', autocomplete: 'off' }, field);
     const none = el('p', { class: 'muted', hidden: true });
-    const box = el('div', { class: 'reply feed-compose', hidden: true }, error, form, none);
+    const box = el('div', { class: 'reply feed-compose', hidden: true }, error, attach.tray, form, none, attach.input);
+    attach.listen(ta, box);
     const c = { agent: '', rec: null, ready: false, sending: false, wantFocus: false };
     form.addEventListener('submit', (e) => { e.preventDefault(); sendNow(); });
-    const syncSend = () => { send.disabled = c.sending || !ta.value.trim(); };
+    const syncSend = () => { send.disabled = c.sending || (!ta.value.trim() && !attach.count()); };
     ta.addEventListener('input', () => { autosize(ta); syncSend(); });
     const draw = () => {
       const wasHidden = box.hidden;
@@ -87,6 +92,7 @@ export function createInboxView({ root, toast, hint = () => '' }) {
       if (agent === c.agent) { draw(); return; }
       Object.assign(c, { agent, rec: null, ready: false });
       ta.value = '';
+      attach.clear();
       autosize(ta);
       error.hidden = true;
       draw();
@@ -96,11 +102,13 @@ export function createInboxView({ root, toast, hint = () => '' }) {
     }
     async function sendNow() {
       const text = ta.value;
-      if (!c.rec || c.sending || !text.trim()) return;
+      if (!c.rec || c.sending || (!text.trim() && !attach.count())) return;
+      if (attach.busy()) { toast('Wait for the images to finish uploading.'); return; }
       c.sending = true; draw();
       try {
-        const res = await api.post('/send', sendBody(c.rec, text));
+        const res = await api.post('/send', sendBody(c.rec, text, undefined, attach.refs()));
         ta.value = '';
+        attach.clear();
         autosize(ta);
         error.hidden = true;
         feedSentByMe = true;
