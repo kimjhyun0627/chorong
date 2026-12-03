@@ -135,7 +135,7 @@ export const loadLocalDraft = (key) => idb('localDrafts', 'readonly', (s) => s.g
 
 // createStore hydrates from IndexedDB, then follows the event stream.
 // subscribe(fn) calls fn(state, conn) on every change.
-export function createStore() {
+export function createStore({ loadCached = loadSnapshot } = {}) {
   let state = emptyState();
   // connecting until the first stream event: no attempt has failed yet.
   let conn = 'connecting';
@@ -146,9 +146,9 @@ export function createStore() {
   const persist = () => saveSnapshot(state).catch(() => {});
   const set = (s) => { state = s; persist(); emit(); };
 
-  function connect() {
+  function connect(since = state.seq) {
     es?.close();
-    es = new EventSource('/api/v1/events?since=' + state.seq);
+    es = new EventSource('/api/v1/events?since=' + since);
     lastFrameAt = Date.now();
     const seen = () => { lastFrameAt = Date.now(); };
     es.addEventListener('open', () => { seen(); conn = 'connected'; emit(); });
@@ -172,17 +172,20 @@ export function createStore() {
     get state() { return state; },
     async start() {
       try {
-        const cached = await loadSnapshot();
+        const cached = await loadCached();
         if (cached) { state = { ...emptyState(), ...cached }; emit(); }
       } catch { /* no cache */ }
-      connect();
+      // The cache only paints the first frame. Its seq can be past a change
+      // its items never took (tabs share one snapshot), and resuming from it
+      // would never resend that change, so a page load resyncs in full.
+      connect(0);
       setInterval(revive, STREAM_STALE_MS / 4);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') revive(); });
       window.addEventListener('pageshow', revive);
       window.addEventListener('online', revive);
     },
     stop() { es?.close(); es = null; conn = 'offline'; emit(); },
-    reconnect: connect,
+    reconnect: () => connect(),
     patch(fields) { set({ ...state, ...fields }); },
   };
 }

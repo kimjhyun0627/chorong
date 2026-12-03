@@ -96,3 +96,35 @@ test('a new store is connecting, not offline, until its first stream event', () 
   createStore().subscribe((_, conn) => { seen = conn; });
   assert.equal(seen, 'connecting');
 });
+
+test('start draws the cached snapshot, then resyncs from 0, so a stale cached item cannot outlive a reload', async () => {
+  const saved = { EventSource: globalThis.EventSource, document: globalThis.document, window: globalThis.window, setInterval: globalThis.setInterval };
+  const urls = [];
+  const sources = [];
+  class FakeES {
+    static CLOSED = 2;
+    constructor(url) { urls.push(url); this.on = {}; this.readyState = 1; sources.push(this); }
+    addEventListener(type, fn) { this.on[type] = fn; }
+    close() {}
+  }
+  Object.assign(globalThis, { EventSource: FakeES, document: { addEventListener() {}, visibilityState: 'visible' }, window: { addEventListener() {} }, setInterval: () => 0 });
+  try {
+    // A snapshot whose seq is past the change that archived D-043 but whose
+    // item predates it: resuming from its seq would never resend that change.
+    const stale = item('D-043', { state: 'done' });
+    const store = createStore({ loadCached: async () => ({ seq: 1500, items: [stale] }) });
+    const drawn = [];
+    store.subscribe((s) => drawn.push(s.items.length));
+    await store.start();
+    assert.ok(drawn.includes(1), 'the cached items show before the stream answers');
+    assert.deepEqual(urls, ['/api/v1/events?since=0']);
+
+    sources[0].on.resync({ data: JSON.stringify({ seq: 1600, items: [{ ...stale, archivedAt: '2026-12-03T02:34:55Z' }] }) });
+    assert.equal(store.state.items[0].archivedAt, '2026-12-03T02:34:55Z');
+
+    store.reconnect();
+    assert.equal(urls[1], '/api/v1/events?since=1600', 'a later reconnect resumes from where the stream got to');
+  } finally {
+    Object.assign(globalThis, saved);
+  }
+});
