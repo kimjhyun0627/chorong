@@ -280,7 +280,7 @@ func TestAirSkinDesign(t *testing.T) {
 		`  --window-radius: 26px; --frame-inset: 10px;`,
 		`  --pane-radius: calc(var(--window-radius) - var(--frame-inset));`,
 		`  --card-radius: max(8px, calc(var(--pane-radius) - .5rem));`,
-		`  [data-skin="air"] .app { gap: 1rem; padding: var(--frame-inset); }`,
+		`  [data-skin="air"] .app { gap: 1rem; padding: max(var(--frame-inset), env(safe-area-inset-top, 0px))`,
 		`[data-skin="air"] .row-wrap { border-bottom: 0; }`,
 		`[data-skin="air"] .row-wrap .row { flex-direction: row; align-items: center; }`,
 		`[data-skin="air"] .row-top, [data-skin="air"] .row-bottom { display: contents; }`,
@@ -597,6 +597,23 @@ func TestPhoneTierDrawerInputsTargetsAndKeyboard(t *testing.T) {
 		`:root button:is(.row-more, .side-more, .menu-btn)::after { content: ""; position: absolute; inset: -6px; }`,
 		`.app[data-kb]:not([data-rail-open]) .nav { display: none; }`,
 		`.app[data-kb] .reply { bottom: 0; }`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
+
+// From the middle tiers up the page keeps out of every safe area (status
+// bar, notch, home indicator) instead of padding only the top bar, and Air's
+// frame inset grows to the inset where it is larger.
+func TestWideLayoutsKeepOutOfSafeAreas(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, want := range []string{
+		`  .app { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }`,
+		`  .topbar { padding-top: .5rem; }`,
+		`[data-skin="air"] .app { gap: 1rem; padding: max(var(--frame-inset), env(safe-area-inset-top, 0px)) max(var(--frame-inset), env(safe-area-inset-right, 0px)) max(var(--frame-inset), env(safe-area-inset-bottom, 0px)) max(var(--frame-inset), env(safe-area-inset-left, 0px)); }`,
+		`@media (display-mode: standalone) and (pointer: coarse) { :root[data-skin="air"] { --window-radius: 18px; } }`,
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("styles.css is missing %q", want)

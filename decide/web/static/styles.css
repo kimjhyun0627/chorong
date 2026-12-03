@@ -80,8 +80,10 @@ input { width: 100%; min-height: 44px; padding: 0 .75rem; border: 1px solid var(
 
 /* Desktop: three panes. */
 @media (min-width: 640px) {
-  .app { grid-template: "top top top" auto "nav list detail" 1fr / 14rem minmax(18rem, 26rem) 1fr; padding-bottom: 0; height: 100dvh; }
+  .app { grid-template: "top top top" auto "nav list detail" 1fr / 14rem minmax(18rem, 26rem) 1fr; height: 100dvh; }
+  .app { padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
   .topbar { grid-area: top; }
+  .topbar { padding-top: .5rem; }
   .nav { position: static; grid-area: nav; flex-direction: column; border-top: 0; border-right: 1px solid var(--border); padding-top: .5rem; }
   .nav a { flex: none; min-height: 44px; flex-direction: row; justify-content: flex-start; padding: 0 1rem; font-size: 1rem; }
   .list { grid-area: list; border-right: 1px solid var(--border); overflow-y: auto; }
@@ -408,6 +410,9 @@ dialog.flag-sheet { width: min(36rem, 100%); max-height: 85dvh; overflow-y: auto
   --primary-top: #4a4a50; --primary-edge: rgba(0, 0, 0, .6);
   --bg-1: #e9e9ec; --bg-2: #f7f7f8; --bg-3: #d9d9dd;
 }
+/* An installed iPad app fills the screen, whose corners (about 18pt) are
+   tighter than a macOS 26 window's; matching them keeps the panes concentric. */
+@media (display-mode: standalone) and (pointer: coarse) { :root[data-skin="air"] { --window-radius: 18px; } }
 @media (prefers-color-scheme: dark) {
   :root[data-skin="air"]:not([data-theme="light"]) {
     --bg: #1c1c1f; --surface: rgba(40, 40, 44, .78); --text: #ececee; --muted: #9a9aa0;
@@ -452,7 +457,7 @@ dialog.flag-sheet { width: min(36rem, 100%); max-height: 85dvh; overflow-y: auto
 [data-skin="air"] .topbar { border-bottom-color: var(--border); }
 [data-skin="air"] dialog.sheet { border-color: var(--glass-edge); box-shadow: var(--pane-shadow); }
 @media (min-width: 640px) {
-  [data-skin="air"] .app { gap: 1rem; padding: var(--frame-inset); }
+  [data-skin="air"] .app { gap: 1rem; padding: max(var(--frame-inset), env(safe-area-inset-top, 0px)) max(var(--frame-inset), env(safe-area-inset-right, 0px)) max(var(--frame-inset), env(safe-area-inset-bottom, 0px)) max(var(--frame-inset), env(safe-area-inset-left, 0px)); }
   [data-skin="air"] .topbar { border: 1px solid var(--glass-edge); border-radius: var(--pane-radius); box-shadow: var(--pane-shadow); }
   [data-skin="air"] .nav, [data-skin="air"] .list, [data-skin="air"] .detail {
     border: 1px solid var(--glass-edge); border-radius: var(--pane-radius); box-shadow: var(--pane-shadow);
