@@ -66,3 +66,11 @@ test('feedPosts marks threads I answered whose agent only reported back as FYI',
   ];
   assert.deepEqual(feedPosts(items, 'infra', 'inbox', now).map((p) => [p.item.id, p.fyi]), [['D-1', true], ['D-2', false]]);
 });
+
+test('feedPosts: with keepSettled an answered post stays until the quiet archive hides it', () => {
+  const answered = { ...base, id: 'D-3', question: 'pick', state: 'answered', createdAt: ago(120),
+    messages: [{ author: 'agent', text: 'pick', time: ago(120) }, { author: 'human', text: 'a', time: ago(60) }] };
+  assert.deepEqual(feedPosts([answered], 'infra', 'inbox', now).map((p) => p.item.id), []);
+  assert.deepEqual(feedPosts([answered], 'infra', 'inbox', now, true).map((p) => p.item.id), ['D-3']);
+  assert.deepEqual(feedPosts([{ ...answered, archivedAt: ago(10) }], 'infra', 'inbox', now, true), []);
+});
