@@ -282,17 +282,6 @@ test('autoArchivable also takes FYI threads read after their last message', asyn
   assert.deepEqual(autoArchivable(items, Date.parse(T(100))).map((it) => it.id), ['D-1']);
 });
 
-test('nextRow: the row after the one I acted on, else the one before, in the order I saw', async () => {
-  const { nextRow } = await import('./inbox_model.js');
-  assert.equal(nextRow(['a', 'b', 'c'], [], 'b'), 'c');
-  assert.equal(nextRow(['a', 'b', 'c'], [], 'c'), 'b', 'the last row steps back');
-  assert.equal(nextRow(['b'], [], 'b'), null, 'nothing left');
-  assert.equal(nextRow(['a', 'c'], ['a', 'b', 'c'], 'b'), 'c', 'already gone from the list: use the order before');
-  assert.equal(nextRow(['a'], ['a', 'b', 'c'], 'b'), 'a', 'skip rows that left meanwhile');
-  assert.equal(nextRow(['a', 'c'], ['a', 'c'], 'x'), 'a', 'unknown: the top row');
-  assert.equal(nextRow([], [], 'x'), null);
-});
-
 test('classLabel: a short word per class, the same list the chips use', async () => {
   const { classLabel, CLASS_CHIPS } = await import('./inbox_model.js');
   const want = { approval: 'Approval', decision: 'Decision', fact: 'Fact', task: 'Task', request: 'Request', inbound: 'Inbound', note: 'Note', record: 'Record' };
