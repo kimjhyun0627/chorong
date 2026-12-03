@@ -503,3 +503,12 @@ test('editedLabel marks a message edited in place, relative to now', async () =>
   assert.match(editedLabel({ updatedAt: '2026-12-02T15:09:50Z', revisions: [{}] }, now).title, /1 earlier version$/);
   assert.equal(editedLabel({ updatedAt: 'garbage' }, now), null);
 });
+
+test('answerLine shows an option answer once: the key, its label, and only text that adds to them', async () => {
+  const { answerLine } = await import('./thread_model.js');
+  assert.equal(answerLine({ text: 'hi' }), null);
+  assert.deepEqual(answerLine({ optionKey: 'a', optionLabel: '전수조사', text: 'a: 전수조사' }), { key: 'a', label: '전수조사', rest: '' });
+  assert.deepEqual(answerLine({ optionKey: 'yes', text: 'yes' }), { key: 'yes', label: '', rest: '' });
+  assert.deepEqual(answerLine({ optionKey: 'b', optionLabel: 'Hold', text: 'b: Hold\nuntil Friday' }), { key: 'b', label: 'Hold', rest: 'until Friday' });
+  assert.deepEqual(answerLine({ optionKey: 'b', optionLabel: 'Hold', text: 'something else' }), { key: 'b', label: 'Hold', rest: 'something else' });
+});

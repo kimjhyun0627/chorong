@@ -12,7 +12,7 @@ import { inputSummary } from './ui_model.js';
 import {
   openAtIndex, newDividerLabel, deliveryMark, approvalCardFor, approvalStep, canSendAndArchive, hasOtherWorker,
   routeWarning, replyOnBus, answerPlan, replyPlan, messagesOf, threadText, hhmm, isOpenQuestion, editedLabel,
-  closedCard, nearBottom, scrollAfterUpdate,
+  closedCard, nearBottom, scrollAfterUpdate, answerLine,
 } from './thread_model.js';
 import { createDraftSync } from './draft_sync.js';
 import { loadLocalDraft, saveLocalDraft, busDown } from './store.js';
@@ -329,12 +329,13 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
       ...(mark ? [el('span', { class: 'mark' + (mark.startsWith('failed') ? ' bad' : ''), text: mark })] : []),
       ...msgActions);
     const li = el('li', { class: 'msg' + (m.author === 'human' ? ' mine' : '') }, head);
-    if (m.optionKey) li.append(el('p', { class: 'muted', text: `answered: ${m.optionKey}${m.optionLabel ? ' ' + m.optionLabel : ''}` }));
+    const ans = answerLine(m);
+    if (ans) li.append(el('p', { class: 'answer-line' }, el('kbd', { class: 'key mono', text: ans.key }), ...(ans.label ? [' ', ans.label] : [])));
     for (const line of m.values ? inputSummary(it.ui, m.values) : []) li.append(el('p', { class: 'muted ui-answer-value', text: line }));
     const rich = m.ui ? renderUI(m.ui, { ...(idx === 0 ? askInputs(it) : { disabled: true }), attachments: m.attachments }) : null;
     if (rich && idx === 0 && isOpenQuestion(it)) cur.uiValues = rich.uiValues;
     if (rich) li.append(rich);
-    else if (m.text) li.append(renderText(m.text));
+    else if (ans ? ans.rest : m.text) li.append(renderText(ans ? ans.rest : m.text));
     const gallery = attachmentGallery(m.attachments, rich ? m.ui : null);
     if (gallery) li.append(gallery);
     if (m.verbatim) li.append(verbatimCard(m.verbatim));

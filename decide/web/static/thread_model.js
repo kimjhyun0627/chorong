@@ -244,3 +244,16 @@ export function editedLabel(m, now = Date.now()) {
     title: `Edited ${new Date(at).toLocaleString()} · ${n} earlier version${n === 1 ? '' : 's'}`,
   };
 }
+
+// answerLine splits a message that answers with an option into its key,
+// its label and any text beyond the "key: label" the ledger writes, so
+// the answer shows once. null for any other message.
+export function answerLine(m) {
+  if (!m?.optionKey) return null;
+  const key = m.optionKey;
+  const label = m.optionLabel ?? '';
+  const text = String(m.text ?? '');
+  const echo = label ? `${key}: ${label}` : key;
+  const rest = text === echo ? '' : text.startsWith(echo + '\n') ? text.slice(echo.length + 1).trim() : text;
+  return { key, label, rest };
+}

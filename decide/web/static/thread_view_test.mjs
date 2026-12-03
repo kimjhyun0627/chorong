@@ -184,3 +184,17 @@ test('thread actions sit in one grouped ⋮ menu in the header, with no Close ro
     'Thumbs up D-1', 'Flag D-1', '-', 'Forward D-1', '-', 'Copy ID of D-1', 'Copy link to D-1', 'Copy thread D-1',
   ]);
 });
+
+test('an option answer shows once, as its key and label', async () => {
+  const now = new Date().toISOString();
+  const root = await renderThread({ id: 'D-1', kind: 'relay', state: 'answered', owner: 'ada', question: 'Which?', createdAt: now,
+    messages: [{ author: 'ada', time: now, text: 'Which?' },
+      { author: 'human', time: now, text: 'a: 전수조사', optionKey: 'a', optionLabel: '전수조사' }] });
+  const [mine] = find(root, (n) => (n.attrs.class ?? '').split(' ').includes('mine'));
+  const text = mine.allText();
+  assert.doesNotMatch(text, /answered:/);
+  assert.doesNotMatch(text, /a: 전수조사/);
+  const [line] = find(mine, (n) => (n.attrs.class ?? '').split(' ').includes('answer-line'));
+  assert.ok(line, 'expected one answer line');
+  assert.match(line.allText(), /a\s+전수조사/);
+});
