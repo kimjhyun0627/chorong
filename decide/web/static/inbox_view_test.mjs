@@ -273,6 +273,9 @@ test('each channel feed post has the same more-actions menu as its row', async (
     const menus = [];
     root.walk((n) => { if (n.className === 'post-menu') menus.push(n); });
     assert.equal(menus.length, 1);
+    const bubbles = [];
+    root.walk((n) => { if (n.className === 'post-bubble') bubbles.push(n); });
+    assert.equal(bubbles[0].children[0], menus[0], 'the ⋮ sits first inside the bubble');
     const [more, menu] = menus[0].children;
     assert.equal(more.attrs['aria-label'], 'More actions N-001');
     assert.deepEqual(menu.querySelectorAll('button').map((b) => b.attrs['aria-label']),

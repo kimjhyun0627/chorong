@@ -873,3 +873,17 @@ func TestPhoneShowsConnectedAsADot(t *testing.T) {
 		}
 	}
 }
+
+// A feed post's ⋮ sits in the bubble's top-right corner, and the bubble
+// keeps room on its right so its first line never runs under the button.
+func TestFeedPostMenuSitsInTheBubbleCorner(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, want := range []string{
+		`.post-bubble { position: relative; border: 1px solid var(--border); border-radius: .25rem .875rem .875rem .875rem; padding: .6rem 2.75rem .6rem .8rem;`,
+		`.post-bubble > .post-menu { position: absolute; top: .35rem; right: .35rem; }`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
