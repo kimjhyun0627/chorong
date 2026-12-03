@@ -896,6 +896,21 @@ func TestFeedPostMenuSitsInTheBubbleCorner(t *testing.T) {
 	}
 }
 
+// The send icon sits in the box's bottom-right corner with a 44px hit area,
+// and the text keeps room on its right so no line runs under the icon.
+func TestSendIconSitsInsideTheMessageBox(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, want := range []string{
+		`.reply-field { position: relative; }`,
+		`.reply-field > .reply-text { display: block; padding-right: 3rem; }`,
+		`:root .reply-field > button.send-btn { position: absolute; right: 0; bottom: 0; width: 2.75rem; height: 2.75rem;`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
+
 // A channel feed lays the list out as a column so the message box sits at
 // the bottom. The folder tabs and class chips scroll sideways, so as flex
 // items they could shrink to nothing under a long feed; nothing in the

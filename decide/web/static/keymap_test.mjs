@@ -301,3 +301,12 @@ test('typingNow: a focused text field, or a reply or compose box holding text, h
   assert.equal(typingNow(doc(button, [field('TEXTAREA', 'half a reply')])), true, 'unsent text, not focused');
   assert.equal(typingNow(doc(null, [])), false);
 });
+
+test('on a touch screen Enter is a newline; Esc still leaves the box', () => {
+  const payload = defaultPayload();
+  payload.actions.find((a) => a.name === 'compose.send').keys = ['enter', 'ctrl+s'];
+  const km = createKeymap(payload);
+  assert.deepEqual(km.handleKey(ev('Enter'), { scope: 'detail', typing: true }), { type: 'action', action: 'compose.send' });
+  assert.equal(km.handleKey(ev('Enter'), { scope: 'detail', typing: true, touch: true }), null);
+  assert.deepEqual(km.handleKey(ev('Escape'), { scope: 'detail', typing: true, touch: true }), { type: 'action', action: 'compose.cancel' });
+});
