@@ -14,7 +14,7 @@ import { createAsksView } from './asks_view.js';
 import { createSectionsView } from './sections_view.js';
 import { createLayout } from './layout_view.js';
 import { openAskCount } from './asks_model.js';
-import { unreadCount, selectFolder } from './inbox_model.js';
+import { unreadCount, selectFolder, keepsSettled } from './inbox_model.js';
 import { createKeymap, isTextField, typingNow } from './keymap.js';
 import { toggleHelp, isHelpOpen, closeHelp } from './help_sheet.js';
 
@@ -166,7 +166,7 @@ function renderNav(state) {
     const a = el('a', { href: name === 'folder' ? '#/folder/open' : '#/' + name, title: label,
       'aria-current': route.name === name ? 'page' : false }, icon(glyph), el('span', { class: 'nav-label', text: label }));
     const n = name === 'inbox'
-      ? unreadCount(selectFolder(state.items, 'inbox', Date.now(), state.quietArchiveMinutes > 0))
+      ? unreadCount(selectFolder(state.items, 'inbox', Date.now(), keepsSettled(state)))
       : (name === 'asks' ? openAskCount(state.asks) : 0);
     if (n > 0) a.append(el('span', { class: 'badge-count', text: String(n), 'aria-label': `${n} ${name === 'asks' ? 'open' : 'unread'}` }));
     return a;
