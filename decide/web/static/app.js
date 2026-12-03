@@ -378,6 +378,7 @@ const presence = () => {
 setInterval(() => { if (document.visibilityState === 'visible') presence(); }, 30000);
 document.addEventListener('visibilitychange', presence);
 
+const SW_CHECK_MS = 5 * 60 * 1000;
 if ('serviceWorker' in navigator) {
   // A page first served by an older worker keeps running that build's code;
   // reload once when a newer worker takes over. The first install has no
@@ -385,6 +386,12 @@ if ('serviceWorker' in navigator) {
   const hadWorker = !!navigator.serviceWorker.controller;
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadWorker && !reloading) { reloading = true; location.reload(); } });
-  navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  // A long-lived tab never navigates, so it also asks for a newer worker
+  // when it comes back into view and every few minutes while open.
+  navigator.serviceWorker.register('/sw.js', { scope: '/' }).then((reg) => {
+    const check = () => reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, SW_CHECK_MS);
+  }).catch(() => {});
 }
 boot();
