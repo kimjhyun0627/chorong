@@ -322,9 +322,12 @@ button.option .rec { font-size: .7rem; font-weight: 700; border: 1px solid curre
 .reply-row { display: flex; gap: .5rem; align-items: flex-end; }
 .reply-row > .reply-field { flex: 1; min-width: 0; }
 .reply.collapsed .reply-archive { display: none; }
-:root .reply-row > button.reply-archive { min-height: 2.75rem; }
-.reply-field { position: relative; --reply-r: .5rem; --send-inset: .375rem; }
-[data-skin="air"] .reply-field { --reply-r: .4375rem; }
+:root .reply-row > button.reply-archive { flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 1.1rem; color: var(--text); border: 1px solid var(--border); border-radius: var(--reply-r); background: var(--bg); box-shadow: none; }
+[data-skin="air"] .reply-row > button.reply-archive { background: var(--well); box-shadow: inset 0 .5px 1px rgba(0, 0, 0, .10); }
+:root .reply-row > button.reply-archive:disabled { cursor: default; color: var(--muted); opacity: .5; }
+.reply { --reply-r: .5rem; --send-inset: .375rem; }
+[data-skin="air"] .reply { --reply-r: .4375rem; }
+.reply-field { position: relative; }
 .reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }
 :root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: calc(var(--reply-r) - var(--send-inset)); display: grid; place-items: center; font-size: 1.1rem; color: var(--bg); background: color-mix(in srgb, var(--text) 88%, var(--bg)); box-shadow: none; }
 .send-btn::after { content: ""; position: absolute; inset: -.375rem; }

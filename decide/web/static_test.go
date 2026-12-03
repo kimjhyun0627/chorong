@@ -930,12 +930,13 @@ func TestFeedPostMenuSitsInTheBubbleCorner(t *testing.T) {
 func TestSendIconSitsInsideTheMessageBox(t *testing.T) {
 	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
 	for _, want := range []string{
-		`.reply-field { position: relative; --reply-r: .5rem; --send-inset: .375rem; }`,
+		`.reply { --reply-r: .5rem; --send-inset: .375rem; }`,
+		`.reply-field { position: relative; }`,
 		`.reply-field > .reply-text { display: block; min-height: 2.75rem; line-height: 1.5rem; padding: .5625rem 3rem .5625rem .75rem; border-radius: var(--reply-r); }`,
 		`:root .reply .reply-field > button.send-btn { position: absolute; right: var(--send-inset); bottom: var(--send-inset); width: 2rem; height: 2rem; min-height: 0; padding: 0; border: 0; border-radius: calc(var(--reply-r) - var(--send-inset));`,
 		`.send-btn::after { content: ""; position: absolute; inset: -.375rem; }`,
 		`.reply-row { display: flex; gap: .5rem; align-items: flex-end; }`,
-		`:root .reply-row > button.reply-archive { min-height: 2.75rem; }`,
+		`:root .reply-row > button.reply-archive { flex: none; width: 2.75rem; height: 2.75rem; min-height: 0; padding: 0; display: grid; place-items: center; font-size: 1.1rem; color: var(--text); border: 1px solid var(--border); border-radius: var(--reply-r); background: var(--bg); box-shadow: none; }`,
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("styles.css is missing %q", want)

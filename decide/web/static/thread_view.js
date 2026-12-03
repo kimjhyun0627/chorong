@@ -3,7 +3,7 @@
 // set with textContent or text nodes; item text is never parsed as HTML.
 import { icon, withIcon, sendButton } from './icons.js';
 import * as api from './api.js';
-import { el, btn, keyHint, autosize as fitText } from './dom.js';
+import { el, btn, autosize as fitText } from './dom.js';
 import { renderText } from './text_view.js';
 import { badgeOf, classLabel, effectiveClass, hasUnread, readCovers, deadlineLabel, lastStamp, isHandedOff, ownerDisplay, noReplyLabel, archivedLabel, keepsSettled } from './inbox_model.js';
 import { renderUI, attachmentGallery } from './ui_view.js';
@@ -466,11 +466,14 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
         text: closedHint.text + (cur.closedArmed ? ' Send again to send it anyway.' : '') }));
     }
     cur.refs.send.disabled = !!cur.sending || (empty && !cur.pending);
+    archiveBtn.disabled = !!cur.sending || empty;
     labelSend();
     banner.replaceChildren(...notes);
   }
 
   function labelSend() {
+    const archiveKey = hint('compose.sendAndArchive');
+    cur.refs.archiveBtn.setAttribute('title', archiveKey ? `Send & Archive (${archiveKey})` : 'Send & Archive');
     const label = cur.closedArmed ? 'Send anyway' : 'Send';
     const key = hint('compose.send');
     cur.refs.send.setAttribute('aria-label', label);
@@ -570,7 +573,7 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
   function buildReply() {
     const ta = el('textarea', { class: 'reply-text', rows: '1', placeholder: 'Reply…', 'aria-label': 'Reply', maxlength: '60000' });
     const send_ = sendButton();
-    const archiveBtn = el('button', { type: 'button', class: 'reply-archive', hidden: true }, 'Send & Archive', keyHint(hint('compose.sendAndArchive')));
+    const archiveBtn = el('button', { type: 'button', class: 'reply-archive', hidden: true, 'aria-label': 'Send & Archive', title: 'Send & Archive' }, icon('archive'));
     archiveBtn.addEventListener('click', () => send(true));
     const chip = el('div', { class: 'pending-chip', hidden: true });
     const banner = el('div', { class: 'reply-banners' });
@@ -591,7 +594,6 @@ export function createThreadView({ root, toast, hint = () => '', advance = () =>
   function refreshHints() {
     if (!cur) return;
     labelSend();
-    cur.refs.archiveBtn.replaceChildren('Send & Archive', keyHint(hint('compose.sendAndArchive')));
   }
 
   // ---- lifecycle ----
