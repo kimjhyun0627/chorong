@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { feedPosts } from './feed_model.js';
+import { feedPosts, feedFollows, endMargin } from './feed_model.js';
 
 const now = Date.parse('2026-01-01T12:00:00Z');
 const ago = (s) => new Date(now - s * 1000).toISOString();
@@ -73,4 +73,18 @@ test('feedPosts: with keepSettled an answered post stays until the quiet archive
   assert.deepEqual(feedPosts([answered], 'infra', 'inbox', now).map((p) => p.item.id), []);
   assert.deepEqual(feedPosts([answered], 'infra', 'inbox', now, true).map((p) => p.item.id), ['D-3']);
   assert.deepEqual(feedPosts([{ ...answered, archivedAt: ago(10) }], 'infra', 'inbox', now, true), []);
+});
+
+test('feedFollows: open at the end, then follow new posts only from the end or after my send', () => {
+  assert.equal(feedFollows({ opened: true, wasAtEnd: false, added: 0 }), true, 'opening a channel shows its newest post');
+  assert.equal(feedFollows({ opened: false, wasAtEnd: true, added: 1 }), true, 'a new post while I read the end');
+  assert.equal(feedFollows({ opened: false, wasAtEnd: false, added: 1 }), false, 'a new post while I read further up');
+  assert.equal(feedFollows({ opened: false, wasAtEnd: false, added: 1, sentByMe: true }), true, 'my own message from the box');
+  assert.equal(feedFollows({ opened: false, wasAtEnd: true, added: 0 }), false, 'a re-render with nothing new keeps the place');
+});
+
+test('endMargin keeps the newest post clear of the message box', () => {
+  assert.equal(endMargin({ hidden: true, height: 70, bottom: 56 }), 0);
+  assert.equal(endMargin({ hidden: false, height: 70, bottom: 0 }), 70);
+  assert.equal(endMargin({ hidden: false, height: 70, bottom: 56 }), 126, 'on a phone the box rides above the tab bar');
 });
