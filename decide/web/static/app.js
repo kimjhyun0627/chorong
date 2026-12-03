@@ -14,7 +14,7 @@ import { createAsksView } from './asks_view.js';
 import { createSectionsView } from './sections_view.js';
 import { createLayout } from './layout_view.js';
 import { openAskCount } from './asks_model.js';
-import { unreadCount, selectFolder, keepsSettled } from './inbox_model.js';
+import { unreadCount, selectFolder, keepsSettled, subjectOf } from './inbox_model.js';
 import { createKeymap, isTextField, typingNow } from './keymap.js';
 import { toggleHelp, isHelpOpen, closeHelp } from './help_sheet.js';
 
@@ -226,7 +226,10 @@ function render() {
   const app = $('app');
   app.dataset.view = route.name === 'inbox' || route.name === 'folder' ? 'list' : 'detail';
   if (inboxView.agent()) app.dataset.mode = 'feed'; else delete app.dataset.mode;
-  $('title').textContent = TITLES[route.name];
+  app.toggleAttribute('data-thread', route.name === 'item');
+  $('back').href = lastFolderHash;
+  const thread = route.name === 'item' ? state.items.find((x) => x.id === route.arg) : null;
+  $('title').textContent = (thread && subjectOf(thread)) || TITLES[route.name];
   $('fresh').textContent = freshness(conn, state.syncedAt);
   const bus = state.busHealth;
   const bad = busDown(bus);
