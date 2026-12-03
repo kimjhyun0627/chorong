@@ -13,7 +13,8 @@ const dayLabel = (t) => new Date(t).toLocaleDateString([], { weekday: 'short', m
 const openHref = (id) => '#/item/' + encodeURIComponent(id);
 
 // renderFeed returns the feed element for posts from feedPosts.
-// onAnswer(item, optionKey) answers a decision from its post.
+// onAnswer(item, optionKey) answers a decision from its post; menu(item)
+// gives the post's ⋮ button and menu, the same as its inbox row's.
 // fyiGroup wraps FYI threads in a details group, open unless this browser
 // closed it last time.
 export function fyiGroup(count, body, summaryClass = '') {
@@ -26,7 +27,7 @@ export function fyiGroup(count, body, summaryClass = '') {
   return d;
 }
 
-export function renderFeed(posts, { onAnswer, current = '' }) {
+export function renderFeed(posts, { onAnswer, menu = () => [], current = '' }) {
   const list = el('ol', { class: 'feed' });
   // Threads I answered whose agent only reported back sit on top.
   const fyi = posts.filter((p) => p.fyi);
@@ -52,7 +53,8 @@ export function renderFeed(posts, { onAnswer, current = '' }) {
       el('span', { class: 'cls cls-' + cls, text: classLabel(it), title: effectiveClass(it) }),
       el('a', { class: 'mono id', href: openHref(it.id), text: it.id }),
       el('time', { text: hhmm(it.createdAt) }),
-      ...(hasUnread(it) ? [el('span', { class: 'dot', role: 'img', 'aria-label': 'unread' })] : []));
+      ...(hasUnread(it) ? [el('span', { class: 'dot', role: 'img', 'aria-label': 'unread' })] : []),
+      el('span', { class: 'post-menu' }, ...menu(it)));
     const bubble = el('div', { class: 'post-bubble' }, (it.ui && renderUI(it.ui)) || renderText(it.question ?? ''));
     bubble.addEventListener('click', (e) => {
       if (bubbleClickOpens(e.target, globalThis.getSelection?.()?.toString() ?? '')) location.hash = openHref(it.id);
