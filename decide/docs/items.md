@@ -185,7 +185,9 @@ own (`--option`), not A2UI buttons.
 
 The web never loads a body's external image: an `Image` with an http(s)
 URL shows as a link with its description, so a body cannot make the page
-fetch a third-party URL.
+fetch a third-party URL. Text is plain text with http(s) URLs as links; it
+is never parsed as HTML or Markdown. In `--json` the body is in the item's
+`ui` and `messages[].ui`.
 
 `Tabs` puts long detail (logs, a table, a diff summary) behind a tab so
 the first tab carries what to decide on. decide web draws a tab list (the
@@ -256,9 +258,7 @@ decide ask --owner ada --kind relay --option fix:Fix --option skip:Skip --rec fi
   {"id": "h", "component": "Text", "text": "Blank form after the redirect", "variant": "h2"},
   {"id": "shot", "component": "Image", "url": "attachment:login.png", "description": "login page, blank form"}
 ]}
-``` Text
-is plain text with http(s) URLs as links; it is never parsed as HTML or
-Markdown. In `--json` the body is in the item's `ui` and `messages[].ui`.
+```
 
 ## Item classes
 
