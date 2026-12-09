@@ -1029,3 +1029,12 @@ func TestBarChartRowsShareColumnsAndStayGray(t *testing.T) {
 		}
 	}
 }
+
+// An inline-block line keeps its trailing newline inside the box, so the next
+// line would continue on the same row; each diff line must be a block.
+func TestDiffLinesStack(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	if want := `.ui-code[data-variant="diff"] code > span { display: block;`; !strings.Contains(css, want) {
+		t.Errorf("styles.css is missing %q", want)
+	}
+}
