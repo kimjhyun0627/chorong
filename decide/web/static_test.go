@@ -985,6 +985,19 @@ func TestSendIconSitsInsideTheMessageBox(t *testing.T) {
 	}
 }
 
+func TestBadgesUseTheStateColors(t *testing.T) {
+	css := do(tokenHandler(t), req{method: "GET", path: "/static/styles.css"}).Body.String()
+	for _, want := range []string{
+		`.state-info { color: var(--muted); }`,
+		`.ui-badge { display: inline-block;`,
+		`border: 1px solid currentColor; border-radius: 999px;`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("styles.css is missing %q", want)
+		}
+	}
+}
+
 // A channel feed lays the list out as a column so the message box sits at
 // the bottom. The folder tabs and class chips scroll sideways, so as flex
 // items they could shrink to nothing under a long feed; nothing in the
